@@ -27,6 +27,8 @@ src/
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
 ├── Field.tsx                # TextField / CheckboxField (wrap-labelled inputs)
+├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
+├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── *.test.ts                # unit tests (vitest, no DOM needed)
