@@ -18,3 +18,10 @@ export type { ButtonProps } from "./Button";
 export type { ButtonType } from "./button";
 export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
+export {
+	EmptyState,
+	ErrorMessage,
+	LoadingState,
+	NoticeMessage,
+} from "./StateMessage";
+export type { StateMessageProps } from "./StateMessage";
