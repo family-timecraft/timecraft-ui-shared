@@ -1,0 +1,64 @@
+# timecraft-ui-shared — Component Docs
+
+> Scope: `@timecraft/ui`, shared SolidJS UI primitives for TimeCraft
+> (subsystem: cross-app UI). Local sibling checkout only — never published;
+> consumed by `timecraft-desktop-linux` and `timecraft-pwa` via
+> `workspace:*`. Not consumed by the relay server.
+
+## 1. Why a separate repo (boundary rules)
+
+- `@timecraft/shared` stays **framework-free** (the Bun relay consumes it).
+  Solid components cannot live there — this repo exists precisely to hold
+  them. `solid-js` here is a **peerDependency** (`^1.9.15`, matching both
+  apps); the apps already provide it, so the package adds no registry
+  weight.
+- Package rule: `@timecraft/ui` must not import app code or
+  `@tauri-apps/*`; dependencies flow one way (apps → this package).
+
+## 2. Layout
+
+```text
+src/
+├── index.ts        # barrel — the only import surface apps may use
+│                    #   (components land per the extraction roadmap)
+docs/
+└── README.md       # this file
+```
+
+## 3. Component contract (every export)
+
+1. **Token-first styling**: styles read
+   `var(--app-*, var(--shared-fallback-*, <literal>))`. The package ships
+   the `--shared-fallback-*` base stylesheet; per-app overrides stay in
+   each app's `tokens.css`. Literals must equal today's rendering (zero
+   visual change when a token is missing).
+2. **Props**: never destructure props; use `splitProps` (local vs. rest)
+   and `mergeProps` (defaults), spread `rest` to the root element so
+   `data-testid`, `aria-*`, and native attributes forward reactively.
+3. **Refs**: forward explicitly (`ref={local.ref}`) to the underlying
+   element; type as the element's interface (`HTMLButtonElement`, …).
+4. **testid stability**: components must not rename or swallow caller
+   `data-testid`s — both apps' test suites query them.
+5. **No behavior change**: extraction moves structure only; styling and
+   interaction deltas land as separately reviewed follow-ups.
+
+## 4. Extraction roadmap
+
+The prioritized plan (High: Card/ActionsRow, Button, state displays,
+Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
+Low: deferred) is maintained in the workspace-level plan
+(`agent-docs/timecraft-ui-shared-extraction-audit.md` in the
+meta-workspace — not committed here). Phase 1 order: Card → Button →
+state displays → TextField/CheckboxField.
+
+## 5. CLI workflows
+
+| Command         | Purpose                         |
+| :-------------- | :------------------------------ |
+| `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
+| `pnpm test`      | `vitest run --passWithNoTests` (suites arrive with components) |
+
+Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
+or `timecraft-pwa`); this package has no lockfile of its own. After any
+change, the downstream gates are the apps' own: desktop
+(`pnpm test` + `npx tsc --noEmit`), PWA (`pnpm typecheck && pnpm test`).
