@@ -24,6 +24,8 @@ export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 export { DataTable, SortableTh } from "./Table";
 export type { DataTableProps, SortableThProps } from "./Table";
+export { TabBar } from "./TabBar";
+export type { TabBarProps, TabDefinition } from "./TabBar";
 export {
 	EmptyState,
 	ErrorMessage,
