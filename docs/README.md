@@ -29,6 +29,8 @@ src/
 ├── Field.tsx                # TextField / CheckboxField (wrap-labelled inputs)
 ├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
 ├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
+├── Modal.tsx  + Modal.css   # dialog shell: overlay, panel, heading pair
+├── modal.ts                 # the Escape/dismissable guard (pure, tested)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── *.test.ts                # unit tests (vitest, no DOM needed)

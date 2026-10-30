@@ -20,6 +20,8 @@ export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
 export { CheckboxField, TextField } from "./Field";
 export type { FieldProps } from "./Field";
+export { Modal } from "./Modal";
+export type { ModalProps } from "./Modal";
 export { DataTable, SortableTh } from "./Table";
 export type { DataTableProps, SortableThProps } from "./Table";
 export {
