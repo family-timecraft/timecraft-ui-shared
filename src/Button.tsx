@@ -34,7 +34,10 @@ export type ButtonProps = Omit<
  * untouched and reactive, `ref` forwarded explicitly.
  *
  * The only attributes it computes are `type` and `disabled`, both resolved
- * by the tested helpers in `button.ts`.
+ * by the tested helpers in `button.ts` — and they are resolved **through an
+ * accessor called inside the JSX**, because a Solid component body runs
+ * untracked once: deriving them eagerly would freeze `disabled` at its
+ * mount-time value (busy gates would then never update).
  */
 export function Button(props: ButtonProps) {
 	const [local, rest] = splitProps(props, [
@@ -45,13 +48,13 @@ export function Button(props: ButtonProps) {
 		"ref",
 		"children",
 	]);
-	const attributes = resolveButtonAttributes(local);
+	const attributes = () => resolveButtonAttributes(local);
 
 	return (
 		<button
 			ref={local.ref}
-			type={attributes.type}
-			disabled={attributes.disabled}
+			type={attributes().type}
+			disabled={attributes().disabled}
 			{...rest}
 		>
 			{resolveButtonChildren(local)}
