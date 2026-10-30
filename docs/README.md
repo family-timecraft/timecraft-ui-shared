@@ -66,8 +66,14 @@ The prioritized plan (High: Card/ActionsRow, Button, state displays,
 Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
 Low: deferred) is maintained in the workspace-level plan
 (`agent-docs/timecraft-ui-shared-extraction-audit.md` in the
-meta-workspace — not committed here). Phase 1 order: Card/ActionsRow →
-Button → state displays → TextField/CheckboxField.
+meta-workspace — not committed here).
+
+**Status: all eight components delivered and adopted in both apps**, in
+the order above — Phase 1 then Phase 2 — with per-component records, gates
+and commits in `agent-docs/timecraft-solidjs-refactoring-plan.md`. The
+Low-priority candidates (tooltip, popover dropdown, separator, anchor
+polymorphism) were re-audited at the end and stay rejected until a real
+requirement appears.
 
 ## 5. CLI workflows
 
