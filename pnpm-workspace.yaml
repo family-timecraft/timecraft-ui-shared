@@ -1,0 +1,9 @@
+# Standalone settings for @timecraft/ui.
+#
+# This package is installed by its consuming app workspaces (both apps list
+# ../timecraft-ui-shared in their pnpm-workspace.yaml), so it deliberately
+# has no lockfile of its own (see docs/README.md). Skip pnpm's pre-script
+# dependency verification — it would otherwise attempt a standalone install
+# here, which cannot complete in restricted environments (the shared pnpm
+# store is mounted read-only).
+verifyDepsBeforeRun: false
