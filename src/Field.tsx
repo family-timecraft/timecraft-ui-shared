@@ -74,3 +74,52 @@ export function CheckboxField(props: FieldProps) {
 		</label>
 	);
 }
+
+export type SelectFieldProps = Omit<
+	JSX.SelectHTMLAttributes<HTMLSelectElement>,
+	"children" | "class" | "ref"
+> & {
+	/** Label text rendered before the control. */
+	label: string;
+	/** Applied to the wrapping `<label>`, as on the other fields. */
+	class?: string;
+	/** Applied to the `<select>` itself. */
+	inputClass?: string;
+	ref?: HTMLSelectElement | ((el: HTMLSelectElement) => void);
+	/** The option list — callers keep their `<option>`s and `<For>` (§2.7). */
+	children?: JSX.Element;
+};
+
+/**
+ * Wrap-labelled native `<select>`.
+ *
+ * Slot difference, and the one place the field family's API bends: `TextField`
+ * and `CheckboxField` take their label text as `children` because their
+ * control has no children of its own, but a select's children *are* its
+ * options — so the label arrives as the `label` prop here, which is the
+ * arrangement the audit's §2.7 contract specifies.
+ *
+ * Scope: wrap-associated sites only, the boundary set in step 4 — the six
+ * standalone selects are labelled by an `aria-label` or a heading and stay
+ * hand-written. A custom popover dropdown is explicitly *not* built: native
+ * `<select>` is accessible and no design requirement asks otherwise
+ * (audit §2.7).
+ */
+export function SelectField(props: SelectFieldProps) {
+	const [local, rest] = splitProps(props, [
+		"label",
+		"class",
+		"inputClass",
+		"ref",
+		"children",
+	]);
+
+	return (
+		<label class={local.class}>
+			{local.label}
+			<select ref={local.ref} class={local.inputClass} {...rest}>
+				{local.children}
+			</select>
+		</label>
+	);
+}

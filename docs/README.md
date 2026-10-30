@@ -26,7 +26,7 @@ src/
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
-├── Field.tsx                # TextField / CheckboxField (wrap-labelled inputs)
+├── Field.tsx                # TextField / CheckboxField / SelectField
 ├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
 ├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
 ├── Modal.tsx  + Modal.css   # dialog shell: overlay, panel, heading pair
