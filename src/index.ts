@@ -18,6 +18,8 @@ export type { ButtonProps } from "./Button";
 export type { ButtonType } from "./button";
 export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
+export { CheckboxField, TextField } from "./Field";
+export type { FieldProps } from "./Field";
 export {
 	EmptyState,
 	ErrorMessage,

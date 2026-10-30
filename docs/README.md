@@ -26,6 +26,7 @@ src/
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
+├── Field.tsx                # TextField / CheckboxField (wrap-labelled inputs)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── *.test.ts                # unit tests (vitest, no DOM needed)
