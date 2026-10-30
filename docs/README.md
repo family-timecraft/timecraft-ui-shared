@@ -22,9 +22,11 @@ src/
 ├── index.ts                 # barrel — the only import surface apps may use
 ├── Card.tsx  + Card.css     # panel container (size: default | compact)
 ├── ActionsRow.tsx + .css    # wrapping button toolbar (gap token)
+├── Button.tsx               # the apps' <button> (busy / busyLabel, no CSS)
+├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
-├── className.test.ts        # unit tests (vitest, no DOM needed)
+├── *.test.ts                # unit tests (vitest, no DOM needed)
 └── styles.contract.test.mjs # pins the extracted baselines + token chain
 docs/
 └── README.md                # this file
@@ -38,8 +40,11 @@ docs/
    each app's `tokens.css`. Literals must equal today's rendering (zero
    visual change when a token is missing).
 2. **Props**: never destructure props; use `splitProps` (local vs. rest)
-   and `mergeProps` (defaults), spread `rest` to the root element so
-   `data-testid`, `aria-*`, and native attributes forward reactively.
+   and `mergeProps` (object defaults), spread `rest` to the root element so
+   `data-testid`, `aria-*`, and native attributes forward reactively. When a
+   default is *derived* rather than a plain value — `Button`'s `type` and
+   `disabled` — resolve it in a pure module (`button.ts`) instead, so it can
+   be unit-tested (see §5).
 3. **Refs**: forward explicitly (`ref={local.ref}`) to the underlying
    element; type as the element's interface (`HTMLButtonElement`, …).
 4. **testid stability**: components must not rename or swallow caller
@@ -66,4 +71,15 @@ Button → state displays → TextField/CheckboxField.
 Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
 or `timecraft-pwa`); this package has no lockfile of its own. After any
 change, the downstream gates are the apps' own: desktop
-(`pnpm test` + `npx tsc --noEmit`), PWA (`pnpm typecheck && pnpm test`).
+(`pnpm test` + `pnpm exec tsc --noEmit` — a bare `npx tsc` resolves an
+unrelated registry package in that repo), PWA (`pnpm typecheck && pnpm test`).
+
+**Known gap — component rendering tests.** `vitest` cannot transform JSX
+here while `tsconfig.json` keeps `"jsx": "preserve"` (Vite refuses the file:
+*"make sure to not set jsx to preserve"*), which also rules out
+`renderToString`. Lifting that needs a config change — a `vitest.config.ts`
+with an esbuild `jsx: "automatic"` override, or `"jsx": "react-jsx"` in
+tsconfig — plus `jsdom`/`happy-dom` for DOM assertions; all Rule 6/7-gated,
+so none of it is done unilaterally. Until then, logic and style contracts are
+unit-tested in-package, and rendered behavior is covered by adopting each
+component in the two apps, whose suites exercise every call site.
