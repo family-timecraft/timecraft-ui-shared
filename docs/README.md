@@ -19,10 +19,15 @@
 
 ```text
 src/
-├── index.ts        # barrel — the only import surface apps may use
-│                    #   (components land per the extraction roadmap)
+├── index.ts                 # barrel — the only import surface apps may use
+├── Card.tsx  + Card.css     # panel container (size: default | compact)
+├── ActionsRow.tsx + .css    # wrapping button toolbar (gap token)
+├── className.ts             # shared base + variant + caller class joiner
+├── styles.d.ts              # ambient `*.css` declaration
+├── className.test.ts        # unit tests (vitest, no DOM needed)
+└── styles.contract.test.mjs # pins the extracted baselines + token chain
 docs/
-└── README.md       # this file
+└── README.md                # this file
 ```
 
 ## 3. Component contract (every export)
@@ -48,15 +53,15 @@ The prioritized plan (High: Card/ActionsRow, Button, state displays,
 Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
 Low: deferred) is maintained in the workspace-level plan
 (`agent-docs/timecraft-ui-shared-extraction-audit.md` in the
-meta-workspace — not committed here). Phase 1 order: Card → Button →
-state displays → TextField/CheckboxField.
+meta-workspace — not committed here). Phase 1 order: Card/ActionsRow →
+Button → state displays → TextField/CheckboxField.
 
 ## 5. CLI workflows
 
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run --passWithNoTests` (suites arrive with components) |
+| `pnpm test`      | `vitest run` — unit + style-contract suites (no DOM needed)         |
 
 Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
 or `timecraft-pwa`); this package has no lockfile of its own. After any

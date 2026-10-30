@@ -11,4 +11,7 @@
  * - spread unknown props to the root element so `data-testid` and native
  *   attributes reach the DOM untouched (both apps' tests rely on them)
  */
-export {};
+export { ActionsRow } from "./ActionsRow";
+export type { ActionsRowProps } from "./ActionsRow";
+export { Card } from "./Card";
+export type { CardProps, CardSize } from "./Card";
