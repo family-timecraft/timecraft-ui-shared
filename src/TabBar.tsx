@@ -13,13 +13,18 @@ export type TabDefinition<T extends string = string> = {
 
 export type TabBarProps<T extends string> = Omit<
 	JSX.HTMLAttributes<HTMLElement>,
-	"class" | "ref" | "children"
+	"class" | "ref" | "children" | "onSelect"
 > & {
 	/** The tabs, in order. Typed so an app can keep its id union. */
 	tabs: ReadonlyArray<TabDefinition<T>>;
 	/** The selected tab's id. */
 	active: T;
-	/** Called with the id of the tab that was clicked. */
+	/**
+	 * Called with the id of the tab that was clicked. `onSelect` is omitted
+	 * from the inherited attributes above: the DOM already declares it as an
+	 * event handler, and intersecting the two would leave a callback's `id`
+	 * parameter without a contextual type.
+	 */
 	onSelect: (id: T) => void;
 	/** Container element — the apps use `<nav>` and `<div>`. Defaults to `div`. */
 	as?: "nav" | "div";

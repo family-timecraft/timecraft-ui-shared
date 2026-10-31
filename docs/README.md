@@ -34,10 +34,13 @@ src/
 ├── TabBar.tsx               # data-driven tab strip (role=tablist/tab)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
-├── *.test.ts                # unit tests (vitest, no DOM needed)
-└── styles.contract.test.mjs # pins the extracted baselines + token chain
+├── testUtils.tsx            # mount() harness for the component suites
+├── *.test.tsx               # rendered component tests (33)
+└── *.test.ts / .mjs         # logic + style-contract tests (28)
 docs/
 └── README.md                # this file
+
+vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
 ```
 
 ## 3. Component contract (every export)
@@ -80,7 +83,7 @@ requirement appears.
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — unit + style-contract suites (no DOM needed)         |
+| `pnpm test`      | `vitest run` — 61 tests: 33 rendered component + 28 logic/style |
 
 Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
 or `timecraft-pwa`); this package has no lockfile of its own. After any
@@ -88,12 +91,22 @@ change, the downstream gates are the apps' own: desktop
 (`pnpm test` + `pnpm exec tsc --noEmit` — a bare `npx tsc` resolves an
 unrelated registry package in that repo), PWA (`pnpm typecheck && pnpm test`).
 
-**Known gap — component rendering tests.** `vitest` cannot transform JSX
-here while `tsconfig.json` keeps `"jsx": "preserve"` (Vite refuses the file:
-*"make sure to not set jsx to preserve"*), which also rules out
-`renderToString`. Lifting that needs a config change — a `vitest.config.ts`
-with an esbuild `jsx: "automatic"` override, or `"jsx": "react-jsx"` in
-tsconfig — plus `jsdom`/`happy-dom` for DOM assertions; all Rule 6/7-gated,
-so none of it is done unilaterally. Until then, logic and style contracts are
-unit-tested in-package, and rendered behavior is covered by adopting each
-component in the two apps, whose suites exercise every call site.
+**Component rendering tests — approved and delivered 2026-10-31.** The gap
+that used to sit here was real: `vitest` could not transform any `.tsx`
+while `tsconfig.json` kept `"jsx": "preserve"` (Vite refused the file with
+*"make sure to not set jsx to preserve"*), which also ruled out
+`renderToString`. Closing it needed a config change plus two packages, so
+it was put up for approval (Rule 6/7) and approved.
+
+`vitest.config.ts` now wires `vite-plugin-solid` and a jsdom environment —
+exactly how both apps run their own suites, so **no tsconfig change was
+needed** and the package keeps mirroring them. Both packages come from the
+apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
+were already in the shared store, so the install was additive-only in both
+apps' lockfiles.
+
+Coverage is now 33 rendered tests alongside the 28 logic/style ones:
+structural contracts (wrapping labels, the modal shell, the table wrapper),
+the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
+and class forwarding, and the reactive updates a body-scope bug would
+break. The apps' suites keep covering real call sites on top of that.
