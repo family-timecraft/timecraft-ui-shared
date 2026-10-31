@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { CheckboxField, SelectField, TextField } from "./Field";
 import { mount } from "./testUtils";
@@ -78,7 +79,7 @@ describe("SelectField", () => {
 			<SelectField
 				label="Rules:"
 				data-testid="tag-filter-rules"
-				value="all"
+				value="with"
 				onChange={() => {}}
 			>
 				<option value="all">All</option>
@@ -88,13 +89,56 @@ describe("SelectField", () => {
 		const select = q('[data-testid="tag-filter-rules"]');
 		const typed = select as HTMLSelectElement | null;
 		expect(typed?.tagName).toBe("SELECT");
-		expect(typed?.value).toBe("all");
+		// "with" is the *second* option — a value that only matches once the
+		// options exist, so this fails if `value` were applied before them.
+		expect(typed?.value).toBe("with");
 		expect(typed?.querySelectorAll("option")).toHaveLength(2);
 		const label = typed?.parentElement;
 		expect(label?.tagName).toBe("LABEL");
 		expect(label?.textContent?.startsWith("Rules:")).toBe(true);
 		// the label text lives outside the control — options are its content
 		expect(typed?.textContent).not.toContain("Rules:");
+		cleanup();
+	});
+
+	it("follows a changing value (controlled the same way the apps drive it)", () => {
+		const [value, setValue] = createSignal("without");
+		const { q, cleanup } = mount(() => (
+			<SelectField
+				label="Limits:"
+				data-testid="tag-filter-limits"
+				value={value()}
+				onChange={() => {}}
+			>
+				<option value="all">All</option>
+				<option value="with">With limits</option>
+				<option value="without">Without limits</option>
+			</SelectField>
+		));
+		const select = q('[data-testid="tag-filter-limits"]') as HTMLSelectElement;
+		expect(select.value).toBe("without");
+		setValue("with");
+		expect(select.value).toBe("with");
+		cleanup();
+	});
+
+	it("renders the bare control when there is no label to wrap", () => {
+		const { q, cleanup } = mount(() => (
+			<SelectField
+				data-testid="redeem-goal"
+				aria-label="Redeem toward"
+				value="with"
+				onChange={() => {}}
+			>
+				<option value="all">All</option>
+				<option value="with">Goal</option>
+			</SelectField>
+		));
+		const select = q('[data-testid="redeem-goal"]');
+		// no empty <label> element is invented around a labelled-by-aria control
+		expect(select?.parentElement?.tagName).not.toBe("LABEL");
+		expect(select?.getAttribute("aria-label")).toBe("Redeem toward");
+		expect((select as HTMLSelectElement | null)?.value).toBe("with");
 		cleanup();
 	});
 });

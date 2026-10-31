@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { createEffect, splitProps } from "solid-js";
 import type { JSX } from "solid-js";
 
 export type FieldProps = Omit<
@@ -79,8 +79,8 @@ export type SelectFieldProps = Omit<
 	JSX.SelectHTMLAttributes<HTMLSelectElement>,
 	"children" | "class" | "ref"
 > & {
-	/** Label text rendered before the control. */
-	label: string;
+	/** Label text rendered before the control; omit when an `aria-label` or a heading already labels it. */
+	label?: string;
 	/** Applied to the wrapping `<label>`, as on the other fields. */
 	class?: string;
 	/** Applied to the `<select>` itself. */
@@ -99,11 +99,22 @@ export type SelectFieldProps = Omit<
  * options — so the label arrives as the `label` prop here, which is the
  * arrangement the audit's §2.7 contract specifies.
  *
- * Scope: wrap-associated sites only, the boundary set in step 4 — the six
- * standalone selects are labelled by an `aria-label` or a heading and stay
- * hand-written. A custom popover dropdown is explicitly *not* built: native
- * `<select>` is accessible and no design requirement asks otherwise
- * (audit §2.7).
+ * `label` is optional because six of the eight selects are labelled by an
+ * `aria-label` or a heading rather than a wrap-label. With no label there is
+ * nothing to wrap, so the control is rendered bare rather than inside an
+ * empty `<label>` — an empty label would be an accessibility regression, and
+ * the structure is read once, exactly as `DataTable` reads `wrapClass`.
+ *
+ * `value` is split out and applied in an effect instead of being spread onto
+ * the element, because the options arrive through `children`: they are
+ * dynamic, so Solid inserts them *after* attributes are applied — a value set
+ * then matches no options yet and the browser falls back to the first one
+ * (proven by the suite: a static or spread value always landed on option 0).
+ * An effect runs once rendering has finished, with options in place, and
+ * re-runs whenever the caller's value changes.
+ *
+ * A custom popover dropdown is explicitly *not* built: native `<select>` is
+ * accessible and no design requirement asks otherwise (audit §2.7).
  */
 export function SelectField(props: SelectFieldProps) {
 	const [local, rest] = splitProps(props, [
@@ -112,14 +123,44 @@ export function SelectField(props: SelectFieldProps) {
 		"inputClass",
 		"ref",
 		"children",
+		"value",
 	]);
+	let node: HTMLSelectElement | undefined;
 
-	return (
+	createEffect(() => {
+		const value = local.value;
+		if (!node || value === undefined) return;
+		if (Array.isArray(value)) {
+			const wanted = new Set(value.map(String));
+			for (const option of Array.from(node.options)) {
+				option.selected = wanted.has(option.value);
+			}
+			return;
+		}
+		node.value = String(value);
+	});
+
+	const control = (
+		<select
+			ref={(element) => {
+				node = element;
+				const forwarded = local.ref;
+				if (typeof forwarded === "function") forwarded(element);
+			}}
+			class={local.inputClass}
+			{...rest}
+		>
+			{local.children}
+		</select>
+	);
+
+	return local.label === undefined ? (
+		control
+	) : (
+		// biome-ignore lint/a11y/noLabelWithoutControl: `control` IS the <select> this label wraps — biome cannot see through the variable
 		<label class={local.class}>
 			{local.label}
-			<select ref={local.ref} class={local.inputClass} {...rest}>
-				{local.children}
-			</select>
+			{control}
 		</label>
 	);
 }
