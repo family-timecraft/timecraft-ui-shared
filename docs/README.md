@@ -2,7 +2,7 @@
 
 > Scope: `@timecraft/ui`, shared SolidJS UI primitives for TimeCraft
 > (subsystem: cross-app UI). Local sibling checkout only — never published;
-> consumed by `timecraft-desktop-linux` and `timecraft-pwa` via
+> consumed by the TimeCraft client applications via
 > `workspace:*`. Not consumed by the relay server.
 
 ## 1. Why a separate repo (boundary rules)
@@ -67,13 +67,12 @@ vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
 
 The prioritized plan (High: Card/ActionsRow, Button, state displays,
 Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
-Low: deferred) is maintained in the workspace-level plan
-(`agent-docs/timecraft-ui-shared-extraction-audit.md` in the
-meta-workspace — not committed here).
+Low: deferred) is tracked in an internal planning document (not committed
+here).
 
 **Status: all eight components delivered and adopted in both apps**, in
-the order above — Phase 1 then Phase 2 — with per-component records, gates
-and commits in `agent-docs/timecraft-solidjs-refactoring-plan.md`. The
+the order above — Phase 1 then Phase 2 — with per-component records in that
+same internal planning document. The
 Low-priority candidates (tooltip, popover dropdown, separator, anchor
 polymorphism) were re-audited at the end and stay rejected until a real
 requirement appears.
@@ -85,8 +84,8 @@ requirement appears.
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
 | `pnpm test`      | `vitest run` — 61 tests: 33 rendered component + 28 logic/style |
 
-Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
-or `timecraft-pwa`); this package has no lockfile of its own. After any
+Install runs from the consuming applications' workspaces; this package has
+no lockfile of its own. After any
 change, the downstream gates are the apps' own: desktop
 (`pnpm test` + `pnpm exec tsc --noEmit` — a bare `npx tsc` resolves an
 unrelated registry package in that repo), PWA (`pnpm typecheck && pnpm test`).
