@@ -63,19 +63,12 @@ vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
 5. **No behavior change**: extraction moves structure only; styling and
    interaction deltas land as separately reviewed follow-ups.
 
-## 4. Extraction roadmap
+## 4. Component scope
 
-The prioritized plan (High: Card/ActionsRow, Button, state displays,
-Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
-Low: deferred) is tracked in an internal planning document (not committed
-here).
-
-**Status: all eight components delivered and adopted in both apps**, in
-the order above — Phase 1 then Phase 2 — with per-component records in that
-same internal planning document. The
-Low-priority candidates (tooltip, popover dropdown, separator, anchor
-polymorphism) were re-audited at the end and stay rejected until a real
-requirement appears.
+The library ships Card/ActionsRow, Button, state displays, the Field family,
+DataTable/SortableTh, Modal, SelectField, and TabBar. Tooltip, popover
+dropdown, separator, and anchor polymorphism are deliberately not included
+until a real requirement appears.
 
 ## 5. CLI workflows
 
