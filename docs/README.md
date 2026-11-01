@@ -1,9 +1,9 @@
-# timecraft-ui-shared — Component Docs
+# TimeCraft UI Shared — Component Docs
 
-> Scope: `@timecraft/ui`, shared SolidJS UI primitives for TimeCraft
-> (subsystem: cross-app UI). Local sibling checkout only — never published;
-> consumed by the TimeCraft client applications via
-> `workspace:*`. Not consumed by the relay server.
+`@timecraft/ui` is TimeCraft's shared SolidJS UI primitive library
+(subsystem: cross-app UI). It is a local sibling checkout only — never
+published — consumed by the TimeCraft client applications via `workspace:*`.
+The relay server does not use it.
 
 ## 1. Why a separate repo (boundary rules)
 
