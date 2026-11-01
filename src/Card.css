@@ -1,0 +1,56 @@
+/**
+ * Card box — the single source for the panel styling that six desktop CSS
+ * modules and the PWA's family/pairing sheets used to declare separately
+ * (extraction audit §2.2).
+ *
+ * `--shared-fallback-*` below is the package-owned baseline; apps override
+ * through `--app-*` (the PWA sets `--app-card-padding: 0.9rem`, which is its
+ * pre-extraction value). Literals repeat the baseline so a missing token or
+ * an unloaded stylesheet still renders the original pixels (Rule 2).
+ */
+:root {
+	/* default panel */
+	--shared-fallback-card-bg: #ffffff;
+	--shared-fallback-card-border: #d6e3dc;
+	--shared-fallback-card-radius: 14px;
+	--shared-fallback-card-padding: 0.85rem;
+	/* compact panel (connected devices) */
+	--shared-fallback-card-bg-compact: transparent;
+	--shared-fallback-card-border-compact: #ccc;
+	--shared-fallback-card-radius-compact: 8px;
+	--shared-fallback-card-padding-compact: 1rem;
+}
+
+.tc-card {
+	background: var(--app-card-bg, var(--shared-fallback-card-bg, #ffffff));
+	border: 1px solid
+		var(--app-card-border, var(--shared-fallback-card-border, #d6e3dc));
+	border-radius: var(
+		--app-card-radius,
+		var(--shared-fallback-card-radius, 14px)
+	);
+	padding: var(
+		--app-card-padding,
+		var(--shared-fallback-card-padding, 0.85rem)
+	);
+}
+
+.tc-card--compact {
+	background: var(
+		--app-card-bg-compact,
+		var(--shared-fallback-card-bg-compact, transparent)
+	);
+	border: 1px solid
+		var(
+			--app-card-border-compact,
+			var(--shared-fallback-card-border-compact, #ccc)
+		);
+	border-radius: var(
+		--app-card-radius-compact,
+		var(--shared-fallback-card-radius-compact, 8px)
+	);
+	padding: var(
+		--app-card-padding-compact,
+		var(--shared-fallback-card-padding-compact, 1rem)
+	);
+}

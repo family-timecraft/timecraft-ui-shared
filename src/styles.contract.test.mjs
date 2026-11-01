@@ -1,0 +1,136 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Behaviour-freeze contract for the extracted styles.
+ *
+ * `Card` and `ActionsRow` were lifted out of the apps' `.card` /
+ * `.actionsRow` rules verbatim (extraction audit §2.2), so these assertions
+ * pin both halves of the house contract: the baseline values that must keep
+ * rendering the original pixels, and the `var(--app-*, var(--shared-fallback-*,
+ * literal))` chain every declaration must follow. Changing a value here is a
+ * visual change and has to be deliberate.
+ *
+ * Deliberately plain ESM rather than TypeScript: this package must not grow a
+ * `@types/node` dependency just to read two files, and `tsc --noEmit` (allowJs
+ * off) skips `.mjs`, so no ambient Node types are needed anywhere.
+ */
+
+function readStylesheet(name) {
+	return readFileSync(fileURLToPath(new URL(name, import.meta.url)), "utf8");
+}
+
+/** Body of the first rule whose selector is exactly `selector`. */
+function ruleBody(css, selector) {
+	const match = css.indexOf(`${selector} {`);
+	if (match < 0) throw new Error(`no rule found for selector: ${selector}`);
+	const open = css.indexOf("{", match);
+	let depth = 0;
+	for (let i = open; i < css.length; i += 1) {
+		if (css[i] === "{") depth += 1;
+		else if (css[i] === "}") {
+			depth -= 1;
+			if (depth === 0) return css.slice(open + 1, i);
+		}
+	}
+	throw new Error(`unterminated rule for selector: ${selector}`);
+}
+
+/** `property -> normalized value` for one rule body. */
+function declarations(body) {
+	const out = {};
+	for (const match of body.matchAll(/([a-zA-Z-]+)\s*:\s*([^;]+);/g)) {
+		out[match[1]] = match[2].replace(/\s+/g, " ").trim();
+	}
+	return out;
+}
+
+const CHAIN =
+	/var\(\s*(--app-[a-z-]+),\s*var\(\s*(--shared-fallback-[a-z-]+),\s*[^)]+\)\s*\)/g;
+const APP_READ = /var\(\s*(--app-[a-z-]+)/g;
+
+/** Reads that do not follow the full chain, as human-readable failures. */
+function tokenChainMismatches(css) {
+	const mismatches = [];
+	for (const [, appToken, fallbackToken] of css.matchAll(CHAIN)) {
+		const expected = appToken.replace("--app-", "--shared-fallback-");
+		if (fallbackToken !== expected) {
+			mismatches.push(`${appToken} fell back to ${fallbackToken}`);
+		}
+	}
+	return mismatches;
+}
+
+/**
+ * Every token read must be the full chain — app override, shared fallback,
+ * then a literal — so a missing token can never render an unpainted box.
+ */
+function expectTokenChain(css) {
+	const appReads = [...css.matchAll(APP_READ)].length;
+	expect(appReads).toBeGreaterThan(0);
+	expect([...css.matchAll(CHAIN)].length).toBe(appReads);
+	expect(tokenChainMismatches(css)).toEqual([]);
+}
+
+describe("Card.css", () => {
+	const css = readStylesheet("Card.css");
+
+	it("pins the default panel baseline (pre-extraction `.card` values)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-card-bg": "#ffffff",
+			"--shared-fallback-card-border": "#d6e3dc",
+			"--shared-fallback-card-radius": "14px",
+			"--shared-fallback-card-padding": "0.85rem",
+		});
+	});
+
+	it("pins the compact panel baseline (connected-devices `.card` values)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-card-bg-compact": "transparent",
+			"--shared-fallback-card-border-compact": "#ccc",
+			"--shared-fallback-card-radius-compact": "8px",
+			"--shared-fallback-card-padding-compact": "1rem",
+		});
+	});
+
+	it("declares the box through the token chain only", () => {
+		const box = declarations(ruleBody(css, ".tc-card"));
+		expect(Object.keys(box).sort()).toEqual([
+			"background",
+			"border",
+			"border-radius",
+			"padding",
+		]);
+		expectTokenChain(Object.values(box).join("\n"));
+	});
+
+	it("overrides the whole box in the compact variant", () => {
+		const box = declarations(ruleBody(css, ".tc-card--compact"));
+		expect(Object.keys(box).sort()).toEqual([
+			"background",
+			"border",
+			"border-radius",
+			"padding",
+		]);
+		expectTokenChain(Object.values(box).join("\n"));
+	});
+});
+
+describe("ActionsRow.css", () => {
+	const css = readStylesheet("ActionsRow.css");
+
+	it("pins the shared toolbar gap (pre-extraction `.actionsRow` value)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-actions-gap": "0.5rem",
+		});
+	});
+
+	it("declares only the shared shape and reads gap through the chain", () => {
+		const row = declarations(ruleBody(css, ".tc-actions-row"));
+		expect(Object.keys(row).sort()).toEqual(["display", "flex-wrap", "gap"]);
+		expect(row.display).toBe("flex");
+		expect(row["flex-wrap"]).toBe("wrap");
+		expectTokenChain(row.gap);
+	});
+});

@@ -1,0 +1,72 @@
+/**
+ * Modal shell — the overlay, panel, heading and description styling lifted
+ * verbatim from the desktop app's AdminAuth.module.css (extraction audit
+ * §2.6), where those four rules were used by this one modal and nothing
+ * else.
+ *
+ * Token policy, consistent with Card.css: surface and appearance values go
+ * through `var(--app-*, var(--shared-fallback-*, <literal>))` so an app can
+ * re-skin a dialog without forking the component, while fixed typography and
+ * inter-element margins stay literal (nothing varies them today). Every
+ * literal equals the pre-extraction value, so an unloaded stylesheet or a
+ * missing token still renders the original pixels (Rule 2).
+ */
+:root {
+	--shared-fallback-modal-overlay: rgba(21, 39, 31, 0.55);
+	--shared-fallback-modal-bg: #ffffff;
+	--shared-fallback-modal-border: #d6e3dc;
+	--shared-fallback-modal-radius: 14px;
+	--shared-fallback-modal-padding: 1.25rem;
+	--shared-fallback-modal-width: min(420px, calc(100vw - 2rem));
+	--shared-fallback-modal-shadow: 0 12px 32px rgba(21, 39, 31, 0.25);
+	--shared-fallback-modal-muted: #4c6a5d;
+}
+
+.tc-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: var(
+		--app-modal-overlay,
+		var(--shared-fallback-modal-overlay, rgba(21, 39, 31, 0.55))
+	);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 50;
+}
+
+.tc-modal {
+	/* Neutralize <dialog> UA positioning so the flex-centered overlay owns layout. */
+	position: static;
+	margin: 0;
+	background: var(--app-modal-bg, var(--shared-fallback-modal-bg, #ffffff));
+	color: inherit;
+	border: 1px solid
+		var(--app-modal-border, var(--shared-fallback-modal-border, #d6e3dc));
+	border-radius: var(
+		--app-modal-radius,
+		var(--shared-fallback-modal-radius, 14px)
+	);
+	padding: var(
+		--app-modal-padding,
+		var(--shared-fallback-modal-padding, 1.25rem)
+	);
+	width: var(
+		--app-modal-width,
+		var(--shared-fallback-modal-width, min(420px, calc(100vw - 2rem)))
+	);
+	box-shadow: var(
+		--app-modal-shadow,
+		var(--shared-fallback-modal-shadow, 0 12px 32px rgba(21, 39, 31, 0.25))
+	);
+}
+
+.tc-modal-title {
+	margin: 0 0 0.5rem;
+	font-size: 1.1rem;
+}
+
+.tc-modal-description {
+	margin: 0 0 1rem;
+	color: var(--app-modal-muted, var(--shared-fallback-modal-muted, #4c6a5d));
+}

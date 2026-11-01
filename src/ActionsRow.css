@@ -1,0 +1,15 @@
+/**
+ * Toolbar layout — extracted from the three `.actionsRow` rules in the
+ * desktop app (extraction audit §2.2). Gap was 0.5rem in two of the three
+ * and 0.55rem in the shell, so 0.5rem is the baseline and the shell sets
+ * `--app-actions-gap` on its own class for its delta.
+ */
+:root {
+	--shared-fallback-actions-gap: 0.5rem;
+}
+
+.tc-actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--app-actions-gap, var(--shared-fallback-actions-gap, 0.5rem));
+}
