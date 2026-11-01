@@ -21,7 +21,7 @@ export type DataTableProps = Omit<
 
 /**
  * The `<table>` shell: rows, `<thead>` and `<tbody>` stay with the caller
- * (no column DSL — the audit's §2.5 constraint), while the wrapper div and
+ * (no column DSL), while the wrapper div and
  * the table's attributes are absorbed here. Everything (`class`, caption,
  * `data-testid`, `aria-*`) forwards to the table, which is where those
  * attributes live today; the wrapper gets only `wrapClass`.
@@ -60,8 +60,8 @@ export type SortableThProps = Omit<
  * element — which is why the props type above is button-shaped (minus
  * `type`, which the header Button supplies itself); only `ref` reaches the
  * `<th>`. The label arrow and the `aria-sort` value are the two things every
- * hand-rolled header repeated (the latter it omitted entirely; the audit
- * calls that a free a11y upgrade, §2.5).
+ * hand-rolled header repeated (the latter it omitted entirely — a free
+ * a11y upgrade).
  */
 export function SortableTh(props: SortableThProps) {
 	const [local, rest] = splitProps(props, ["label", "active", "order", "ref"]);

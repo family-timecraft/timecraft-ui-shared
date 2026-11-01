@@ -40,7 +40,7 @@ src/
 docs/
 └── README.md                # this file
 
-vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
+vitest.config.ts             # root: solid plugin + jsdom
 ```
 
 ## 3. Component contract (every export)
@@ -88,7 +88,7 @@ that used to sit here was real: `vitest` could not transform any `.tsx`
 while `tsconfig.json` kept `"jsx": "preserve"` (Vite refused the file with
 *"make sure to not set jsx to preserve"*), which also ruled out
 `renderToString`. Closing it needed a config change plus two packages, so
-it was put up for approval (Rule 6/7) and approved.
+it was put up for approval and approved.
 
 `vitest.config.ts` now wires `vite-plugin-solid` and a jsdom environment —
 exactly how both apps run their own suites, so **no tsconfig change was

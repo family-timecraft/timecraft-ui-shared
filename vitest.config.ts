@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 /**
  * Test config for `@timecraft/ui`.
  *
- * Why this file exists (approved as a Rule 6/7 config change, together with
+ * Why this file exists (approved as a config change, together with
  * its two dependencies):
  *
  * `tsconfig.json` deliberately keeps `"jsx": "preserve"`, mirroring the two

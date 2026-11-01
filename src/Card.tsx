@@ -10,7 +10,7 @@ export type CardSize = "default" | "compact";
 export type CardProps = {
 	/**
 	 * Box variant. Both are lifted verbatim from the apps' former `.card`
-	 * rules so pixels do not move on adoption (Rule 2):
+	 * rules so pixels do not move on adoption :
 	 *
 	 * - `default` — white, `#d6e3dc` border, 14px radius, 0.85rem padding
 	 * - `compact` — transparent (the shell gradient shows through), `#ccc`
