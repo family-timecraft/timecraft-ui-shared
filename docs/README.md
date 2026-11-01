@@ -1,9 +1,9 @@
-# timecraft-ui-shared — Component Docs
+# TimeCraft UI Shared — Component Docs
 
-> Scope: `@timecraft/ui`, shared SolidJS UI primitives for TimeCraft
-> (subsystem: cross-app UI). Local sibling checkout only — never published;
-> consumed by `timecraft-desktop-linux` and `timecraft-pwa` via
-> `workspace:*`. Not consumed by the relay server.
+`@timecraft/ui` is TimeCraft's shared SolidJS UI primitive library
+(subsystem: cross-app UI). It is a local sibling checkout only — never
+published — consumed by the TimeCraft client applications via `workspace:*`.
+The relay server does not use it.
 
 ## 1. Why a separate repo (boundary rules)
 
@@ -40,7 +40,7 @@ src/
 docs/
 └── README.md                # this file
 
-vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
+vitest.config.ts             # root: solid plugin + jsdom
 ```
 
 ## 3. Component contract (every export)
@@ -63,20 +63,12 @@ vitest.config.ts             # root: solid plugin + jsdom (approved Rule 6/7)
 5. **No behavior change**: extraction moves structure only; styling and
    interaction deltas land as separately reviewed follow-ups.
 
-## 4. Extraction roadmap
+## 4. Component scope
 
-The prioritized plan (High: Card/ActionsRow, Button, state displays,
-Field family; Medium: DataTable/SortableTh, Modal, SelectField, TabBar;
-Low: deferred) is maintained in the workspace-level plan
-(`agent-docs/timecraft-ui-shared-extraction-audit.md` in the
-meta-workspace — not committed here).
-
-**Status: all eight components delivered and adopted in both apps**, in
-the order above — Phase 1 then Phase 2 — with per-component records, gates
-and commits in `agent-docs/timecraft-solidjs-refactoring-plan.md`. The
-Low-priority candidates (tooltip, popover dropdown, separator, anchor
-polymorphism) were re-audited at the end and stay rejected until a real
-requirement appears.
+The library ships Card/ActionsRow, Button, state displays, the Field family,
+DataTable/SortableTh, Modal, SelectField, and TabBar. Tooltip, popover
+dropdown, separator, and anchor polymorphism are deliberately not included
+until a real requirement appears.
 
 ## 5. CLI workflows
 
@@ -85,8 +77,8 @@ requirement appears.
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
 | `pnpm test`      | `vitest run` — 61 tests: 33 rendered component + 28 logic/style |
 
-Install runs from the consuming apps' workspaces (`timecraft-desktop-linux`
-or `timecraft-pwa`); this package has no lockfile of its own. After any
+Install runs from the consuming applications' workspaces; this package has
+no lockfile of its own. After any
 change, the downstream gates are the apps' own: desktop
 (`pnpm test` + `pnpm exec tsc --noEmit` — a bare `npx tsc` resolves an
 unrelated registry package in that repo), PWA (`pnpm typecheck && pnpm test`).
@@ -96,7 +88,7 @@ that used to sit here was real: `vitest` could not transform any `.tsx`
 while `tsconfig.json` kept `"jsx": "preserve"` (Vite refused the file with
 *"make sure to not set jsx to preserve"*), which also ruled out
 `renderToString`. Closing it needed a config change plus two packages, so
-it was put up for approval (Rule 6/7) and approved.
+it was put up for approval and approved.
 
 `vitest.config.ts` now wires `vite-plugin-solid` and a jsdom environment —
 exactly how both apps run their own suites, so **no tsconfig change was

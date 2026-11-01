@@ -13,7 +13,7 @@ export type ModalProps = Omit<
 	/**
 	 * Sub-heading. Required rather than optional: the only modal today
 	 * always renders one, and optionality would need a conditional that
-	 * adds structure the current DOM does not have (Rule 2).
+	 * adds structure the current DOM does not have .
 	 */
 	description: string;
 	/** Called when the modal should close — Escape, today. */

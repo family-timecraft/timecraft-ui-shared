@@ -1,9 +1,9 @@
 /**
  * `@timecraft/ui` — shared SolidJS component barrel.
  *
- * Components land here in extraction phases (see `docs/README.md` for the
- * roadmap): Phase 1 Card/ActionsRow → Button → state displays → Field
- * family; Phase 2 DataTable/SortableTh → Modal → SelectField → TabBar.
+ * Component order (see `docs/README.md` for scope): Card/ActionsRow →
+ * Button → state displays → Field family; DataTable/SortableTh → Modal →
+ * SelectField → TabBar.
  *
  * House contract for every export:
  * - token-first styles (`var(--app-*, var(--shared-fallback-*, literal))`)

@@ -43,7 +43,7 @@ export type TabBarProps<T extends string> = Omit<
  * eight hand-written copies.
  *
  * The ARIA wiring is the part that is deliberately canonical — this adopts
- * the PWA's pattern for both apps (audit §2.8): the container is a
+ * the PWA's pattern for both apps : the container is a
  * `role="tablist"` and each item a `role="tab"` carrying `aria-selected`.
  * For the desktop that means its top bar `<nav>` keeps its element (and its
  * class) but now identifies as a tablist rather than a navigation landmark;

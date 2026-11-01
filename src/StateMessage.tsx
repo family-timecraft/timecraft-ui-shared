@@ -48,8 +48,8 @@ function StateParagraph(
 
 /**
  * Failure message. The only state display with a default ARIA role —
- * `role="alert"` — which is the normalization the extraction audit calls for
- * (§2.3): error messages that had no role today gain it, while the sites
+ * `role="alert"` — a deliberate normalization: error messages that had no
+ * role today gain it, while the sites
  * already declaring `role="alert"` render the identical DOM as before.
  */
 export function ErrorMessage(props: StateMessageProps) {

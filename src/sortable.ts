@@ -23,7 +23,7 @@ export function resolveSortLabel(
 /**
  * `aria-sort` for the `<th>`: which of the three values ARIA defines for a
  * sortable column applies. The hand-rolled headers omitted this entirely —
- * the audit calls it a free a11y upgrade (§2.5).
+ * it is a free a11y upgrade.
  */
 export function resolveAriaSort(
 	active: boolean,

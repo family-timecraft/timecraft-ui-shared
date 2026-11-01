@@ -86,7 +86,7 @@ export type SelectFieldProps = Omit<
 	/** Applied to the `<select>` itself. */
 	inputClass?: string;
 	ref?: HTMLSelectElement | ((el: HTMLSelectElement) => void);
-	/** The option list — callers keep their `<option>`s and `<For>` (§2.7). */
+	/** The option list — callers keep their `<option>`s and `<For>`. */
 	children?: JSX.Element;
 };
 
@@ -97,7 +97,7 @@ export type SelectFieldProps = Omit<
  * and `CheckboxField` take their label text as `children` because their
  * control has no children of its own, but a select's children *are* its
  * options — so the label arrives as the `label` prop here, which is the
- * arrangement the audit's §2.7 contract specifies.
+ * arrangement the component contract (`docs/README.md` §3) specifies.
  *
  * `label` is optional because six of the eight selects are labelled by an
  * `aria-label` or a heading rather than a wrap-label. With no label there is
@@ -114,7 +114,7 @@ export type SelectFieldProps = Omit<
  * re-runs whenever the caller's value changes.
  *
  * A custom popover dropdown is explicitly *not* built: native `<select>` is
- * accessible and no design requirement asks otherwise (audit §2.7).
+ * accessible and no design requirement asks otherwise.
  */
 export function SelectField(props: SelectFieldProps) {
 	const [local, rest] = splitProps(props, [
