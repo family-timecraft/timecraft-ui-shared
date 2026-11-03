@@ -26,7 +26,7 @@ src/
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
-├── Field.tsx + Field.css    # field family + the opt-in shared field box
+├── Field.tsx + Field.css    # field family (box applied internally) + TextArea
 ├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
 ├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
 ├── Modal.tsx  + Modal.css   # dialog shell: overlay, panel, heading pair
@@ -35,7 +35,7 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (38)
+├── *.test.tsx               # rendered component tests (43)
 └── *.test.ts / .mjs         # logic + style-contract tests (31)
 docs/
 └── README.md                # this file
@@ -62,13 +62,14 @@ vitest.config.ts             # root: solid plugin + jsdom
    `data-testid`s — both apps' test suites query them.
 5. **No behavior change**: extraction moves structure only; styling and
    interaction deltas land as separately reviewed follow-ups.
-6. **Opt-in field box**: the shared input chrome lives in `Field.css` and is
-   exported as `FIELD_INPUT_CLASS`. A call site joins it onto `inputClass`
-   (text fields, selects) or `class` (a raw textarea) when it wants the
-   shared border, radius, padding and font; the components never apply it
-   themselves, so an app keeps control of sizing — dialogs pair it with
-   `width: 100%`, page rows let the control size to its content — and of any
-   more specific field styling it already ships.
+6. **Built-in field box**: the shared input chrome lives in `Field.css`
+   and is applied by the field components themselves (`TextField`,
+   `SelectField`, `TextArea` join it onto their control); it is not
+   exported, so a call site cannot forget it or redeclare it. `inputClass`
+   only *appends* the call site's own layout class — dialogs pair it with
+   `width: 100%`, page rows let the control size to its content — and
+   `CheckboxField` takes no box, since a text-field chrome around a native
+   checkbox is wrong.
 7. **Opt-in row alignment**: `ActionsRow`'s `align` defaults to `stretch`,
    the shape every existing toolbar renders; only `align="center"` adds the
    `--center` modifier, for rows that mix a field with a button instead of
@@ -86,7 +87,7 @@ until a real requirement appears.
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 69 tests: 38 rendered component + 31 logic/style |
+| `pnpm test`      | `vitest run` — 74 tests: 43 rendered component + 31 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -108,7 +109,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 38 rendered tests alongside the 31 logic/style ones:
+Coverage is now 43 rendered tests alongside the 31 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

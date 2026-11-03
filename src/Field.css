@@ -1,7 +1,9 @@
 /**
- * Field chrome — one source for the box behind every text input, select and
- * textarea that opts in through `inputClass` / `class` (the exported
- * `FIELD_INPUT_CLASS`), instead of each feature module redeclaring it.
+ * Field chrome — the box behind every text input, select and textarea the
+ * field components render (TextField/SelectField/TextArea apply it
+ * themselves through the private `basicFieldClass` in Field.tsx), instead
+ * of each feature module redeclaring it. A call site never passes it; its
+ * `inputClass` only appends layout of its own.
  *
  * Token policy, consistent with Card.css: appearance goes through
  * `var(--app-*, var(--shared-fallback-*, literal))` so an app can re-skin a

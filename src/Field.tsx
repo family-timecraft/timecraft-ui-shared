@@ -1,17 +1,19 @@
 import { createEffect, splitProps } from "solid-js";
 import type { JSX } from "solid-js";
+import { joinClasses } from "./className";
 import "./Field.css";
 
 /**
- * Class name of the shared field box declared in `Field.css`.
+ * The shared field box declared in `Field.css`, applied by the field
+ * components themselves — a call site never passes it. `inputClass` only
+ * appends the call site's own class (layout such as the dialogs' full-width
+ * rule), so sizing stays the app's business while border, radius, padding
+ * and font stay identical everywhere.
  *
- * Opt-in, never applied by the components themselves: a call site passes it
- * through `inputClass` (text fields, selects) or `class` (a raw textarea),
- * joined with its own layout class when the control also needs one — so an
- * app keeps full control of sizing while the border, radius, padding and
- * font stay identical everywhere.
+ * Deliberately not exported: the box is the components' own styling, not a
+ * string apps are expected to repeat.
  */
-export const FIELD_INPUT_CLASS = "tc-field-input";
+const basicFieldClass = "tc-field-input";
 
 export type FieldProps = Omit<
 	JSX.InputHTMLAttributes<HTMLInputElement>,
@@ -19,10 +21,15 @@ export type FieldProps = Omit<
 > & {
 	/**
 	 * Applied to the wrapping `<label>` — the field's root element, and where
-	 * the apps keep their row styling (`styles.checkboxLabel`).
+	 * the apps keep their row styling (`styles.checkboxLabel`). Dropped when
+	 * the control renders bare (no children), which has no label to carry it.
 	 */
 	class?: string;
-	/** Applied to the `<input>` itself (e.g. `styles.textInput`). */
+	/**
+	 * Appended after the shared box on the `<input>` — a call site's own
+	 * layout class. `CheckboxField` takes no box, so there `inputClass` is
+	 * the checkbox's only class.
+	 */
 	inputClass?: string;
 	ref?: HTMLInputElement | ((el: HTMLInputElement) => void);
 	/**
@@ -36,6 +43,11 @@ export type FieldProps = Omit<
  * Label-wrapped single-line field: the `<label>` is the root, every
  * attribute the caller supplies (`value`, `checked`, `onInput`, `onChange`,
  * `placeholder`, `aria-*`, `data-testid`, …) is forwarded to the `<input>`.
+ *
+ * With no children there is nothing to wrap, so the control renders bare —
+ * the same rule `SelectField` applies when `label` is undefined: an empty
+ * `<label>` would be dead weight, and the name comes from `aria-label`/
+ * `placeholder` on the control (the Todos row fields render this way).
  *
  * Deliberately controlled-only — no internal copy of `value`/`checked`, so
  * the apps keep owning their signals and setters exactly as they do now.
@@ -54,10 +66,24 @@ export function TextField(props: FieldProps) {
 		"children",
 	]);
 
+	if (local.children === undefined) {
+		return (
+			<input
+				ref={local.ref}
+				class={joinClasses(basicFieldClass, local.inputClass)}
+				{...rest}
+			/>
+		);
+	}
+
 	return (
 		<label class={local.class}>
 			{local.children}
-			<input ref={local.ref} class={local.inputClass} {...rest} />
+			<input
+				ref={local.ref}
+				class={joinClasses(basicFieldClass, local.inputClass)}
+				{...rest}
+			/>
 		</label>
 	);
 }
@@ -95,7 +121,7 @@ export type SelectFieldProps = Omit<
 	label?: string;
 	/** Applied to the wrapping `<label>`, as on the other fields. */
 	class?: string;
-	/** Applied to the `<select>` itself. */
+	/** Appended after the shared box on the `<select>` — a call site's own layout class. */
 	inputClass?: string;
 	ref?: HTMLSelectElement | ((el: HTMLSelectElement) => void);
 	/** The option list — callers keep their `<option>`s and `<For>`. */
@@ -159,7 +185,7 @@ export function SelectField(props: SelectFieldProps) {
 				const forwarded = local.ref;
 				if (typeof forwarded === "function") forwarded(element);
 			}}
-			class={local.inputClass}
+			class={joinClasses(basicFieldClass, local.inputClass)}
 			{...rest}
 		>
 			{local.children}
@@ -173,6 +199,54 @@ export function SelectField(props: SelectFieldProps) {
 		<label class={local.class}>
 			{local.label}
 			{control}
+		</label>
+	);
+}
+
+export type TextAreaProps = Omit<
+	JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
+	"class" | "children" | "ref"
+> & {
+	/**
+	 * Applied to the wrapping `<label>` — the field's root element, as on
+	 * the other fields.
+	 */
+	class?: string;
+	/** Appended after the shared box on the `<textarea>`. */
+	inputClass?: string;
+	ref?: HTMLTextAreaElement | ((el: HTMLTextAreaElement) => void);
+	/** The label's text; it renders before the control, as in `TextField`. */
+	children?: JSX.Element;
+};
+
+/**
+ * Label-wrapped multi-line field: the `TextField` arrangement with a
+ * `<textarea>` control, for the two raw textareas the apps used to style
+ * themselves (config JSON, QR paste).
+ *
+ * Same forwarding contract as `TextField` — every caller attribute
+ * (`rows`, `cols`, `value`, `onInput`, `data-testid`, …) reaches the
+ * control, `value` stays caller-controlled — and the shared box comes from
+ * the component, never from the call site. `rows`/`cols` remain the size
+ * mechanism, which is the props-based sizing the component contract
+ * prescribes.
+ */
+export function TextArea(props: TextAreaProps) {
+	const [local, rest] = splitProps(props, [
+		"class",
+		"inputClass",
+		"ref",
+		"children",
+	]);
+
+	return (
+		<label class={local.class}>
+			{local.children}
+			<textarea
+				ref={local.ref}
+				class={joinClasses(basicFieldClass, local.inputClass)}
+				{...rest}
+			/>
 		</label>
 	);
 }

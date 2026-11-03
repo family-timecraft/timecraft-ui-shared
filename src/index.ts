@@ -20,11 +20,15 @@ export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
 export {
 	CheckboxField,
-	FIELD_INPUT_CLASS,
 	SelectField,
+	TextArea,
 	TextField,
 } from "./Field";
-export type { FieldProps, SelectFieldProps } from "./Field";
+export type {
+	FieldProps,
+	SelectFieldProps,
+	TextAreaProps,
+} from "./Field";
 export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 export { DataTable, SortableTh } from "./Table";

@@ -1,18 +1,13 @@
 import { createSignal } from "solid-js";
 import { describe, expect, it } from "vitest";
-import {
-	CheckboxField,
-	FIELD_INPUT_CLASS,
-	SelectField,
-	TextField,
-} from "./Field";
+import { CheckboxField, SelectField, TextArea, TextField } from "./Field";
 import { mount } from "./testUtils";
 
 describe("TextField", () => {
-	it("carries the shared field-chrome class through inputClass", () => {
+	it("renders the shared field box itself; inputClass only appends", () => {
 		const { q, cleanup } = mount(() => (
 			<TextField
-				inputClass={FIELD_INPUT_CLASS}
+				inputClass="caller-layout"
 				data-testid="shared-chrome"
 				value=""
 				onInput={() => {}}
@@ -21,8 +16,37 @@ describe("TextField", () => {
 			</TextField>
 		));
 		expect(q('[data-testid="shared-chrome"]')?.getAttribute("class")).toBe(
-			FIELD_INPUT_CLASS,
+			"tc-field-input caller-layout",
 		);
+		cleanup();
+	});
+
+	it("needs no call-site class to carry the box", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField data-testid="bare" value="" onInput={() => {}}>
+				Name
+			</TextField>
+		));
+		expect(q('[data-testid="bare"]')?.getAttribute("class")).toBe(
+			"tc-field-input",
+		);
+		cleanup();
+	});
+
+	it("renders the control bare when there is no caption to wrap", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="todos-new-title"
+				placeholder="Template title"
+				value=""
+				onInput={() => {}}
+			/>
+		));
+		const input = q('[data-testid="todos-new-title"]');
+		// no empty <label> around a caption-less field — same rule as SelectField
+		expect(input?.parentElement?.tagName).not.toBe("LABEL");
+		expect(input?.getAttribute("class")).toBe("tc-field-input");
+		expect(input?.getAttribute("placeholder")).toBe("Template title");
 		cleanup();
 	});
 
@@ -43,7 +67,7 @@ describe("TextField", () => {
 		expect(typed?.tagName).toBe("INPUT");
 		expect(typed?.type).toBe("date");
 		expect(typed?.value).toBe("2026-10-14");
-		expect(typed?.getAttribute("class")).toBe("textInput");
+		expect(typed?.getAttribute("class")).toBe("tc-field-input textInput");
 		const label = typed?.parentElement;
 		expect(label?.tagName).toBe("LABEL");
 		expect(label?.textContent?.startsWith("Date")).toBe(true);
@@ -161,6 +185,83 @@ describe("SelectField", () => {
 		expect(select?.parentElement?.tagName).not.toBe("LABEL");
 		expect(select?.getAttribute("aria-label")).toBe("Redeem toward");
 		expect((select as HTMLSelectElement | null)?.value).toBe("with");
+		cleanup();
+	});
+
+	it("renders the shared field box on the select itself", () => {
+		const { q, cleanup } = mount(() => (
+			<SelectField
+				label="Rules:"
+				data-testid="boxed-select"
+				value="all"
+				onChange={() => {}}
+			>
+				<option value="all">All</option>
+			</SelectField>
+		));
+		expect(q('[data-testid="boxed-select"]')?.getAttribute("class")).toBe(
+			"tc-field-input",
+		);
+		cleanup();
+	});
+});
+
+describe("TextArea", () => {
+	it("wraps the control in a label, text first, control last, with the box", () => {
+		const { q, cleanup } = mount(() => (
+			<TextArea
+				data-testid="limits-config"
+				rows={8}
+				cols={60}
+				value="{}"
+				onInput={() => {}}
+			>
+				Config (JSON):
+			</TextArea>
+		));
+		const area = q(
+			'[data-testid="limits-config"]',
+		) as HTMLTextAreaElement | null;
+		expect(area?.tagName).toBe("TEXTAREA");
+		expect(area?.getAttribute("rows")).toBe("8");
+		expect(area?.getAttribute("cols")).toBe("60");
+		expect(area?.value).toBe("{}");
+		expect(area?.getAttribute("class")).toBe("tc-field-input");
+		const label = area?.parentElement;
+		expect(label?.tagName).toBe("LABEL");
+		expect(label?.textContent?.startsWith("Config (JSON):")).toBe(true);
+		expect(label?.lastChild).toBe(area);
+		cleanup();
+	});
+
+	it("appends a call-site class after the box", () => {
+		const { q, cleanup } = mount(() => (
+			<TextArea
+				inputClass="caller-layout"
+				data-testid="qr-paste"
+				value=""
+				onInput={() => {}}
+			/>
+		));
+		expect(q('[data-testid="qr-paste"]')?.getAttribute("class")).toBe(
+			"tc-field-input caller-layout",
+		);
+		cleanup();
+	});
+
+	it("keeps the controlled loop caller-owned (value + onInput reach the textarea)", () => {
+		let seen = "";
+		const { q, cleanup } = mount(() => (
+			<TextArea
+				data-testid="area"
+				value="x"
+				onInput={(event) => (seen = event.currentTarget.value)}
+			/>
+		));
+		const area = q('[data-testid="area"]') as HTMLTextAreaElement;
+		area.value = "typed";
+		area.dispatchEvent(new Event("input", { bubbles: true }));
+		expect(seen).toBe("typed");
 		cleanup();
 	});
 });
