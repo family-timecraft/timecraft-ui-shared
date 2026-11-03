@@ -133,4 +133,32 @@ describe("ActionsRow.css", () => {
 		expect(row["flex-wrap"]).toBe("wrap");
 		expectTokenChain(row.gap);
 	});
+
+	it("keeps centering opt-in behind its own modifier", () => {
+		const center = declarations(ruleBody(css, ".tc-actions-row--center"));
+		expect(Object.keys(center)).toEqual(["align-items"]);
+		expect(center["align-items"]).toBe("center");
+	});
+});
+
+describe("Field.css", () => {
+	const css = readStylesheet("Field.css");
+
+	it("pins the field-box baseline (pre-consolidation dialog `.input` values)", () => {
+		const box = declarations(ruleBody(css, ".tc-field-input"));
+		expect(Object.keys(box).sort()).toEqual([
+			"border",
+			"border-radius",
+			"font",
+			"padding",
+		]);
+		expect(box["border-radius"]).toBe("10px");
+		expect(box.padding).toBe("0.5rem 0.75rem");
+		expect(box.font).toBe("inherit");
+	});
+
+	it("declares the border through the token chain only", () => {
+		const box = declarations(ruleBody(css, ".tc-field-input"));
+		expectTokenChain(box.border);
+	});
 });

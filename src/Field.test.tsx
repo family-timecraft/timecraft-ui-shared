@@ -1,9 +1,31 @@
 import { createSignal } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { CheckboxField, SelectField, TextField } from "./Field";
+import {
+	CheckboxField,
+	FIELD_INPUT_CLASS,
+	SelectField,
+	TextField,
+} from "./Field";
 import { mount } from "./testUtils";
 
 describe("TextField", () => {
+	it("carries the shared field-chrome class through inputClass", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField
+				inputClass={FIELD_INPUT_CLASS}
+				data-testid="shared-chrome"
+				value=""
+				onInput={() => {}}
+			>
+				Name
+			</TextField>
+		));
+		expect(q('[data-testid="shared-chrome"]')?.getAttribute("class")).toBe(
+			FIELD_INPUT_CLASS,
+		);
+		cleanup();
+	});
+
 	it("wraps the control in a label, text first, control last", () => {
 		const { q, cleanup } = mount(() => (
 			<TextField

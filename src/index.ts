@@ -18,7 +18,12 @@ export type { ButtonProps } from "./Button";
 export type { ButtonType } from "./button";
 export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
-export { CheckboxField, SelectField, TextField } from "./Field";
+export {
+	CheckboxField,
+	FIELD_INPUT_CLASS,
+	SelectField,
+	TextField,
+} from "./Field";
 export type { FieldProps, SelectFieldProps } from "./Field";
 export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";

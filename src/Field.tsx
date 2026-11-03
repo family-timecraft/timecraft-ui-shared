@@ -1,5 +1,17 @@
 import { createEffect, splitProps } from "solid-js";
 import type { JSX } from "solid-js";
+import "./Field.css";
+
+/**
+ * Class name of the shared field box declared in `Field.css`.
+ *
+ * Opt-in, never applied by the components themselves: a call site passes it
+ * through `inputClass` (text fields, selects) or `class` (a raw textarea),
+ * joined with its own layout class when the control also needs one — so an
+ * app keeps full control of sizing while the border, radius, padding and
+ * font stay identical everywhere.
+ */
+export const FIELD_INPUT_CLASS = "tc-field-input";
 
 export type FieldProps = Omit<
 	JSX.InputHTMLAttributes<HTMLInputElement>,

@@ -13,3 +13,9 @@
 	flex-wrap: wrap;
 	gap: var(--app-actions-gap, var(--shared-fallback-actions-gap, 0.5rem));
 }
+
+/* Opt-in for rows mixing control heights (a field beside a button); rows of
+   equal-height buttons keep the stretch baseline above. */
+.tc-actions-row--center {
+	align-items: center;
+}

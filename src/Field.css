@@ -1,0 +1,18 @@
+/**
+ * Field chrome — one source for the box behind every text input, select and
+ * textarea that opts in through `inputClass` / `class` (the exported
+ * `FIELD_INPUT_CLASS`), instead of each feature module redeclaring it.
+ *
+ * Token policy, consistent with Card.css: appearance goes through
+ * `var(--app-*, var(--shared-fallback-*, literal))` so an app can re-skin a
+ * field without forking the component, and the literals equal the values the
+ * pre-consolidation copies rendered. Sizing deliberately stays out — dialogs
+ * pass `width: 100%` (with their own `box-sizing`) and page rows let the
+ * control size to its content, so the same box works in both layouts.
+ */
+.tc-field-input {
+	border: 1px solid var(--app-border, var(--shared-fallback-border, #d6e3dc));
+	border-radius: 10px;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+}
