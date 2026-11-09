@@ -162,3 +162,56 @@ describe("Field.css", () => {
 		expectTokenChain(box.border);
 	});
 });
+
+describe("Tabs.css", () => {
+	const css = readStylesheet("Tabs.css");
+
+	it("pins the strip baseline (pre-extraction Details `.tabs` values)", () => {
+		const strip = declarations(ruleBody(css, ".tc-tabs"));
+		expect(Object.keys(strip).sort()).toEqual([
+			"border-bottom",
+			"display",
+			"gap",
+		]);
+		expect(strip.display).toBe("flex");
+		expect(strip.gap).toBe("0.35rem");
+		expect(strip["border-bottom"]).toBe(
+			"1px solid var(--app-border, var(--shared-fallback-border, #d6e3dc))",
+		);
+	});
+
+	it("pins the tab baseline (pre-extraction Details `.tabs button` values)", () => {
+		const tab = declarations(ruleBody(css, ".tc-tabs-tab"));
+		expect(tab).toMatchObject({
+			border: "none",
+			"border-bottom": "2px solid transparent",
+			background: "none",
+			padding: "0.55rem 0.75rem",
+			font: "inherit",
+			cursor: "pointer",
+		});
+		expectTokenChain(tab.color);
+	});
+
+	it("keeps the focus ring and active delta on the chain", () => {
+		const ring = declarations(ruleBody(css, ".tc-tabs-tab:focus-visible"));
+		expect(Object.keys(ring)).toEqual(["outline", "outline-offset"]);
+		expectTokenChain(ring.outline);
+		const active = declarations(ruleBody(css, ".tc-tabs-tab--active"));
+		expect(Object.keys(active).sort()).toEqual([
+			"border-bottom-color",
+			"color",
+			"font-weight",
+		]);
+		expect(active["font-weight"]).toBe("600");
+		expectTokenChain(active["border-bottom-color"]);
+		expectTokenChain(active.color);
+	});
+
+	it("wins the [hidden] display fight the caller's grid would start", () => {
+		// author `display` (panelClass grid) outranks the UA `[hidden]` rule
+		expect(declarations(ruleBody(css, ".tc-tabs-panel[hidden]"))).toEqual({
+			display: "none",
+		});
+	});
+});

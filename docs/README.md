@@ -32,11 +32,12 @@ src/
 ├── Modal.tsx  + Modal.css   # dialog shell: overlay, panel, heading pair
 ├── modal.ts                 # the Escape/dismissable guard (pure, tested)
 ├── TabBar.tsx               # data-driven tab strip (role=tablist/tab)
+├── Tabs.tsx  + Tabs.css     # tab strip + panels (hidden toggle, keyboard)
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (43)
-└── *.test.ts / .mjs         # logic + style-contract tests (31)
+├── *.test.tsx               # rendered component tests (55)
+└── *.test.ts / .mjs         # logic + style-contract tests (35)
 docs/
 └── README.md                # this file
 
@@ -78,16 +79,25 @@ vitest.config.ts             # root: solid plugin + jsdom
 ## 4. Component scope
 
 The library ships Card/ActionsRow, Button, state displays, the Field family,
-DataTable/SortableTh, Modal, SelectField, and TabBar. Tooltip, popover
+DataTable/SortableTh, Modal, SelectField, TabBar, and Tabs. Tooltip, popover
 dropdown, separator, and anchor polymorphism are deliberately not included
 until a real requirement appears.
+
+`TabBar` and `Tabs` split the two tab shapes the apps actually use: `TabBar`
+is the strip alone (the shell's top nav, the PWA's pairing switch) with
+styles entirely caller-supplied; `Tabs` adds the panel wiring Details and
+TODOs need — `aria-controls`/`aria-labelledby` ids from an `idPrefix`,
+`hidden`-toggled panels whose content stays mounted, arrow/Home/End
+keyboard navigation with focus movement, and the shared underline styles in
+`Tabs.css`. A single-tab `tabs` array renders no tablist at all (child mode
+gets plain panels, no chrome).
 
 ## 5. CLI workflows
 
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 74 tests: 43 rendered component + 31 logic/style |
+| `pnpm test`      | `vitest run` — 90 tests: 55 rendered component + 35 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -109,7 +119,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 43 rendered tests alongside the 31 logic/style ones:
+Coverage is now 55 rendered tests alongside the 35 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would
