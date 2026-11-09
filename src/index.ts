@@ -3,7 +3,7 @@
  *
  * Component order (see `docs/README.md` for scope): Card/ActionsRow →
  * Button → state displays → Field family; DataTable/SortableTh → Modal →
- * SelectField → TabBar.
+ * SelectField → TabBar → Tabs.
  *
  * House contract for every export:
  * - token-first styles (`var(--app-*, var(--shared-fallback-*, literal))`)
@@ -35,6 +35,8 @@ export { DataTable, SortableTh } from "./Table";
 export type { DataTableProps, SortableThProps } from "./Table";
 export { TabBar } from "./TabBar";
 export type { TabBarProps, TabDefinition } from "./TabBar";
+export { Tabs } from "./Tabs";
+export type { TabsProps } from "./Tabs";
 export {
 	EmptyState,
 	ErrorMessage,

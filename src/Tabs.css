@@ -1,0 +1,51 @@
+/**
+ * Tab strip + panel plumbing for `Tabs` — the underline variant the
+ * desktop's Details and TODOs screens both render, lifted from the desktop's
+ * `Details.module.css` `.tabs` rules so adopting pixels do not move.
+ *
+ * The strip styles ship here (rather than through caller classes, as
+ * `TabBar` does) because both consumers want this identical look: that is
+ * the point of the extraction. Every `--app-*` read follows the full chain
+ * with the pre-extraction literal as the last fallback, so a missing token
+ * or an unloaded stylesheet renders the original pixels (Rule 2).
+ *
+ * Panel *layout* (grid, gap) stays caller-owned through `panelClass` —
+ * Details and TODOs space their cards differently — so the only panel rule
+ * here is the `[hidden]` winner: an author `display` (the caller's grid)
+ * outranks the UA sheet's `[hidden] { display: none }`, exactly the trap
+ * `Details.module.css` documents.
+ */
+.tc-tabs {
+	display: flex;
+	gap: 0.35rem;
+	border-bottom: 1px solid
+		var(--app-border, var(--shared-fallback-border, #d6e3dc));
+}
+
+.tc-tabs-tab {
+	border: none;
+	border-bottom: 2px solid transparent;
+	background: none;
+	padding: 0.55rem 0.75rem;
+	font: inherit;
+	color: var(--app-modal-muted, var(--shared-fallback-modal-muted, #4c6a5d));
+	cursor: pointer;
+}
+
+.tc-tabs-tab:focus-visible {
+	outline: 2px solid var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	outline-offset: 2px;
+}
+
+.tc-tabs-tab--active {
+	border-bottom-color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	color: var(--app-success-text, var(--shared-fallback-success-text, #1c5c42));
+	font-weight: 600;
+}
+
+/* An author `display` outranks the UA sheet's `[hidden] { display: none }`,
+   so the inactive panel needs an explicit winner over the caller's
+   `panelClass` grid — otherwise both panels show at once. */
+.tc-tabs-panel[hidden] {
+	display: none;
+}
