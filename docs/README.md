@@ -37,7 +37,7 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (58)
+├── *.test.tsx               # rendered component tests (59)
 └── *.test.ts / .mjs         # logic + style-contract tests (35)
 docs/
 └── README.md                # this file
@@ -98,7 +98,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 93 tests: 58 rendered component + 35 logic/style |
+| `pnpm test`      | `vitest run` — 94 tests: 59 rendered component + 35 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -120,7 +120,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 58 rendered tests alongside the 35 logic/style ones:
+Coverage is now 59 rendered tests alongside the 35 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

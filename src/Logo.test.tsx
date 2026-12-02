@@ -29,6 +29,16 @@ describe("Logo", () => {
 		cleanup();
 	});
 
+	it("sizes the mark from the caller's width and height", () => {
+		const { q, cleanup } = mount(() => (
+			<Logo src="/mark.png" width={50} height={50} />
+		));
+		const mark = q<HTMLImageElement>(".tc-logo__mark");
+		expect(mark?.getAttribute("width")).toBe("50");
+		expect(mark?.getAttribute("height")).toBe("50");
+		cleanup();
+	});
+
 	it("lets the caller's wordmark replace the default product name", () => {
 		const { q, cleanup } = mount(() => (
 			<Logo src="/mark.png">

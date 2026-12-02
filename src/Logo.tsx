@@ -11,6 +11,10 @@ export type LogoProps = {
 	 * bundler produced for the icon it ships.
 	 */
 	src: string;
+	/** Mark width in CSS pixels — the img's `width` hint; defaults to 64. */
+	width?: number;
+	/** Mark height in CSS pixels — the img's `height` hint; defaults to 64. */
+	height?: number;
 	/**
 	 * Element carrying the lockup: the shell heading renders an `h1` (the
 	 * default), a footer or a settings row a `span` or `div`.
@@ -43,6 +47,8 @@ export function Logo(props: LogoProps) {
 	const merged = mergeProps({ as: "h1" as const }, props);
 	const [local, rest] = splitProps(merged, [
 		"src",
+		"width",
+		"height",
 		"as",
 		"class",
 		"ref",
@@ -66,8 +72,8 @@ export function Logo(props: LogoProps) {
 				class="tc-logo__mark"
 				src={local.src}
 				alt=""
-				width="64"
-				height="64"
+				width={local.width ?? 64}
+				height={local.height ?? 64}
 			/>
 			{/* One wrapper so the wordmark stays a single flex item: without
 			    it the lockup's gap would also land between a caller's
