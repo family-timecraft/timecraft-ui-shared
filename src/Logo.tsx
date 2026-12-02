@@ -66,8 +66,8 @@ export function Logo(props: LogoProps) {
 				class="tc-logo__mark"
 				src={local.src}
 				alt=""
-				width="32"
-				height="32"
+				width="64"
+				height="64"
 			/>
 			{/* One wrapper so the wordmark stays a single flex item: without
 			    it the lockup's gap would also land between a caller's

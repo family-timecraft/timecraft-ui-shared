@@ -12,7 +12,7 @@ describe("Logo", () => {
 		expect(mark?.getAttribute("src")).toBe("/mark.png");
 		// Empty alt: the wordmark beside it is the accessible name.
 		expect(mark?.getAttribute("alt")).toBe("");
-		expect(mark?.getAttribute("width")).toBe("32");
+		expect(mark?.getAttribute("width")).toBe("64");
 		expect(root?.firstElementChild).toBe(mark);
 		expect(root?.textContent).toBe("TimeCraft");
 		cleanup();

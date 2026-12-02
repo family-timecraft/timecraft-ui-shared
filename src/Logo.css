@@ -20,6 +20,6 @@
 	display: block;
 	/* A flex item shrinks to fit; the mark is a fixed square. */
 	flex: none;
-	width: 32px;
-	height: 32px;
+	width: 64px;
+	height: 64px;
 }
