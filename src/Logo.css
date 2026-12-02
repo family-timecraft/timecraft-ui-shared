@@ -1,0 +1,25 @@
+/**
+ * Brand lockup — the mark followed by the wordmark.
+ *
+ * Only the box lives here: display, alignment, the gap between the two
+ * halves, and the mark's edge. Colour and typography stay with the caller's
+ * own class (the shell heading's font, weight and wordmark tint), so
+ * adopting the component moves structure without moving pixels the app
+ * already chose — the same caller-owns-the-skin split `TabBar` uses.
+ *
+ * No token pair backs the gap or the mark size: they are fixed geometry
+ * like `Tabs.css`'s strip gap, not a value the apps re-skin.
+ */
+.tc-logo {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.tc-logo__mark {
+	display: block;
+	/* A flex item shrinks to fit; the mark is a fixed square. */
+	flex: none;
+	width: 32px;
+	height: 32px;
+}

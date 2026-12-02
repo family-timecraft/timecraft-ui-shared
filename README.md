@@ -1,8 +1,8 @@
 # TimeCraft UI Shared
 
 Shared SolidJS UI component library for the TimeCraft clients (`@timecraft/ui`):
-buttons, cards, form fields, modals, data tables, tabs, and state displays,
-styled with plain token-first CSS.
+brand lockups, buttons, cards, form fields, modals, data tables, tabs, and
+state displays, styled with plain token-first CSS.
 
 Like `@timecraft/shared`, the package is source-direct (no build step),
 consumed from sibling checkouts via `workspace:*`, and not published to a
