@@ -1,6 +1,7 @@
-import { createEffect, splitProps } from "solid-js";
+import { createEffect, createUniqueId, Show, splitProps } from "solid-js";
 import type { JSX } from "solid-js";
 import { joinClasses } from "./className";
+import { FieldError } from "./ErrorDisplay";
 import "./Field.css";
 
 /**
@@ -40,6 +41,77 @@ export type FieldProps = Omit<
 };
 
 /**
+ * Field props for the single-control fields that can show a validation
+ * error (`TextField`, `SelectField`, `TextArea`). The choice rows are
+ * deliberately excluded: their `<label>` is an inline-flex caption row, so
+ * an error rendered inside it would land beside the caption instead of
+ * beneath it — group errors use a standalone `FieldError` under the group.
+ */
+export type TextFieldProps = FieldProps & {
+	/**
+	 * A validation error naming this control. A non-empty message renders
+	 * `FieldError` directly beneath the control and wires the accessible
+	 * association: the control carries `aria-invalid="true"` and
+	 * `aria-describedby` pointing at the error's generated, stable id (from
+	 * `createUniqueId`), both applied after the rest spread so a call site
+	 * cannot override them while an error is set. The error element derives
+	 * its `data-testid` from the control's: `todos-new-title` produces
+	 * `todos-new-title-error`.
+	 *
+	 * Empty/undefined → no error element, no ARIA attributes, and a DOM
+	 * identical to a plain field. Structure only changes when an error is
+	 * present: a labelled control keeps its `<label>` root and the error is
+	 * appended inside it; the childless bare-input branch (no label to hold
+	 * the error) wraps control and error in a `<div class="tc-field">` host.
+	 *
+	 * This is the full contract; `SelectFieldProps.error` and
+	 * `TextAreaProps.error` declare the same behaviour for their controls.
+	 */
+	error?: string | null;
+};
+
+/**
+ * Test ids arrive unknown-typed: `data-*` attributes exist only in JSX
+ * attribute position, never as indexable object keys — the cast still reads
+ * through the props proxy, so the read stays reactive.
+ */
+function forwardedTestId(rest: object): unknown {
+	return (rest as Record<string, unknown>)["data-testid"];
+}
+
+/**
+ * Renders the embedded `FieldError` for a control, or nothing when the
+ * message is empty — the caller passes its `error` value straight through,
+ * so the element appears and disappears with the signal that carries the
+ * message.
+ *
+ * Called from inside JSX, so the signal read happens in the reactive scope
+ * of the rendered tree: toggling `error` adds/removes the element (and the
+ * control's ARIA attributes) together. `controlTestId` is the control's own
+ * `data-testid`; the derived `"-error"` suffix is the stable selector the
+ * app suites assert against.
+ */
+function embeddedError(
+	error: string | null | undefined,
+	id: string,
+	controlTestId: unknown,
+): JSX.Element {
+	if (!error) return null;
+	return (
+		<FieldError
+			id={id}
+			data-testid={
+				typeof controlTestId === "string" && controlTestId.length > 0
+					? `${controlTestId}-error`
+					: undefined
+			}
+		>
+			{error}
+		</FieldError>
+	);
+}
+
+/**
  * Label-wrapped single-line field: the `<label>` is the root, every
  * attribute the caller supplies (`value`, `checked`, `onInput`, `onChange`,
  * `placeholder`, `aria-*`, `data-testid`, …) is forwarded to the `<input>`.
@@ -58,32 +130,46 @@ export type FieldProps = Omit<
  * JSX trims the newline between them — matching every call site that had no
  * explicit `{" "}`. Sites that did pass their space as part of the children.
  */
-export function TextField(props: FieldProps) {
+export function TextField(props: TextFieldProps) {
 	const [local, rest] = splitProps(props, [
 		"class",
 		"inputClass",
 		"ref",
 		"children",
+		"error",
 	]);
+	const errorId = createUniqueId();
+
+	const control = () => (
+		<input
+			ref={local.ref}
+			class={joinClasses(basicFieldClass, local.inputClass)}
+			{...rest}
+			aria-invalid={local.error ? "true" : rest["aria-invalid"]}
+			aria-describedby={local.error ? errorId : rest["aria-describedby"]}
+		/>
+	);
 
 	if (local.children === undefined) {
+		// Bare root: an `<input>` cannot contain the error, so an error
+		// arrives with a `<div class="tc-field">` host. `<Show>` keeps that
+		// root switch reactive; without an error the fallback renders the bare
+		// input exactly as before.
 		return (
-			<input
-				ref={local.ref}
-				class={joinClasses(basicFieldClass, local.inputClass)}
-				{...rest}
-			/>
+			<Show when={local.error} fallback={control()}>
+				<div class="tc-field">
+					{control()}
+					{embeddedError(local.error, errorId, forwardedTestId(rest))}
+				</div>
+			</Show>
 		);
 	}
 
 	return (
 		<label class={local.class}>
 			{local.children}
-			<input
-				ref={local.ref}
-				class={joinClasses(basicFieldClass, local.inputClass)}
-				{...rest}
-			/>
+			{control()}
+			{embeddedError(local.error, errorId, forwardedTestId(rest))}
 		</label>
 	);
 }
@@ -156,6 +242,13 @@ export type SelectFieldProps = Omit<
 	ref?: HTMLSelectElement | ((el: HTMLSelectElement) => void);
 	/** The option list — callers keep their `<option>`s and `<For>`. */
 	children?: JSX.Element;
+	/**
+	 * A validation error naming this control — the same contract as
+	 * `TextFieldProps.error` (embedded `FieldError` beneath the control,
+	 * `aria-invalid` + `aria-describedby` wired, `"<testid>-error"` derived
+	 * test id, bare selects gaining the `<div class="tc-field">` host).
+	 */
+	error?: string | null;
 };
 
 /**
@@ -192,7 +285,9 @@ export function SelectField(props: SelectFieldProps) {
 		"ref",
 		"children",
 		"value",
+		"error",
 	]);
+	const errorId = createUniqueId();
 	let node: HTMLSelectElement | undefined;
 
 	createEffect(() => {
@@ -208,7 +303,7 @@ export function SelectField(props: SelectFieldProps) {
 		node.value = String(value);
 	});
 
-	const control = (
+	const control = () => (
 		<select
 			ref={(element) => {
 				node = element;
@@ -217,18 +312,33 @@ export function SelectField(props: SelectFieldProps) {
 			}}
 			class={joinClasses(basicFieldClass, local.inputClass)}
 			{...rest}
+			aria-invalid={local.error ? "true" : rest["aria-invalid"]}
+			aria-describedby={local.error ? errorId : rest["aria-describedby"]}
 		>
 			{local.children}
 		</select>
 	);
 
-	return local.label === undefined ? (
-		control
-	) : (
+	if (local.label === undefined) {
+		// Bare root: same rule as childless `TextField` — an error arrives
+		// with the `<div class="tc-field">` host, no error renders the bare
+		// `<select>` exactly as before.
+		return (
+			<Show when={local.error} fallback={control()}>
+				<div class="tc-field">
+					{control()}
+					{embeddedError(local.error, errorId, forwardedTestId(rest))}
+				</div>
+			</Show>
+		);
+	}
+
+	return (
 		// biome-ignore lint/a11y/noLabelWithoutControl: `control` IS the <select> this label wraps — biome cannot see through the variable
 		<label class={local.class}>
 			{local.label}
-			{control}
+			{control()}
+			{embeddedError(local.error, errorId, forwardedTestId(rest))}
 		</label>
 	);
 }
@@ -247,6 +357,13 @@ export type TextAreaProps = Omit<
 	ref?: HTMLTextAreaElement | ((el: HTMLTextAreaElement) => void);
 	/** The label's text; it renders before the control, as in `TextField`. */
 	children?: JSX.Element;
+	/**
+	 * A validation error naming this control — the same contract as
+	 * `TextFieldProps.error` (embedded `FieldError` beneath the control,
+	 * `aria-invalid` + `aria-describedby` wired, `"<testid>-error"` derived
+	 * test id).
+	 */
+	error?: string | null;
 };
 
 /**
@@ -267,7 +384,9 @@ export function TextArea(props: TextAreaProps) {
 		"inputClass",
 		"ref",
 		"children",
+		"error",
 	]);
+	const errorId = createUniqueId();
 
 	return (
 		<label class={local.class}>
@@ -276,7 +395,10 @@ export function TextArea(props: TextAreaProps) {
 				ref={local.ref}
 				class={joinClasses(basicFieldClass, local.inputClass)}
 				{...rest}
+				aria-invalid={local.error ? "true" : rest["aria-invalid"]}
+				aria-describedby={local.error ? errorId : rest["aria-describedby"]}
 			/>
+			{embeddedError(local.error, errorId, forwardedTestId(rest))}
 		</label>
 	);
 }

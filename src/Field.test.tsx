@@ -77,7 +77,9 @@ describe("TextField", () => {
 		const label = typed?.parentElement;
 		expect(label?.tagName).toBe("LABEL");
 		expect(label?.textContent?.startsWith("Date")).toBe(true);
-		expect(label?.lastChild).toBe(typed);
+		// The reactive error slot after the control leaves an (empty, inert)
+		// text anchor behind it, so "control last" reads on element children.
+		expect(label?.lastElementChild).toBe(typed);
 		cleanup();
 	});
 
@@ -311,7 +313,9 @@ describe("TextArea", () => {
 		const label = area?.parentElement;
 		expect(label?.tagName).toBe("LABEL");
 		expect(label?.textContent?.startsWith("Config (JSON):")).toBe(true);
-		expect(label?.lastChild).toBe(area);
+		// See the TextField case: the error slot's inert text anchor trails
+		// the control, so the control is the last *element*.
+		expect(label?.lastElementChild).toBe(area);
 		cleanup();
 	});
 
@@ -343,6 +347,194 @@ describe("TextArea", () => {
 		area.value = "typed";
 		area.dispatchEvent(new Event("input", { bubbles: true }));
 		expect(seen).toBe("typed");
+		cleanup();
+	});
+});
+
+describe("field errors (the `error` prop)", () => {
+	it("renders a labelled control's error beneath it and wires the ARIA association", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="goal-name"
+				value=""
+				onInput={() => {}}
+				error="Goal name is required."
+			>
+				Goal name
+			</TextField>
+		));
+		const input = q<HTMLInputElement>('[data-testid="goal-name"]');
+		expect(input?.getAttribute("aria-invalid")).toBe("true");
+		const describedBy = input?.getAttribute("aria-describedby");
+		expect(describedBy).toBeTruthy();
+		const error = describedBy ? document.getElementById(describedBy) : null;
+		expect(error).not.toBeNull();
+		expect(error?.textContent).toBe("Goal name is required.");
+		expect(error?.tagName).toBe("SPAN");
+		expect(error?.getAttribute("role")).toBe("alert");
+		expect(error?.getAttribute("data-testid")).toBe("goal-name-error");
+		expect(error?.className).toBe("tc-field-error");
+		// the label stays the root; the error sits inside it, after the control
+		expect(input?.parentElement?.tagName).toBe("LABEL");
+		expect(error?.parentElement?.tagName).toBe("LABEL");
+		cleanup();
+	});
+
+	it("carries no error element and no ARIA attributes when clean", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField data-testid="goal-name" value="" onInput={() => {}}>
+				Goal name
+			</TextField>
+		));
+		const input = q('[data-testid="goal-name"]');
+		expect(input?.getAttribute("aria-invalid")).toBeNull();
+		expect(input?.getAttribute("aria-describedby")).toBeNull();
+		expect(q('[data-testid="goal-name-error"]')).toBeNull();
+		cleanup();
+	});
+
+	it("keeps a caller's own aria-describedby while there is no error", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="hinted"
+				value=""
+				onInput={() => {}}
+				aria-describedby="format-hint"
+			>
+				Amount
+			</TextField>
+		));
+		expect(
+			q('[data-testid="hinted"]')?.getAttribute("aria-describedby"),
+		).toBe("format-hint");
+		cleanup();
+	});
+
+	it("toggles the error element and its ARIA attributes together", () => {
+		const [error, setError] = createSignal<string | null>(null);
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="f"
+				value=""
+				onInput={() => {}}
+				error={error()}
+			>
+				Label
+			</TextField>
+		));
+		expect(q('[data-testid="f-error"]')).toBeNull();
+
+		setError("Required.");
+		const input = q<HTMLInputElement>('[data-testid="f"]');
+		expect(q('[data-testid="f-error"]')?.textContent).toBe("Required.");
+		expect(input?.getAttribute("aria-invalid")).toBe("true");
+		const describedBy = input?.getAttribute("aria-describedby");
+		expect(document.getElementById(describedBy ?? "")?.textContent).toBe(
+			"Required.",
+		);
+
+		setError(null);
+		expect(q('[data-testid="f-error"]')).toBeNull();
+		expect(q('[data-testid="f"]')?.getAttribute("aria-invalid")).toBeNull();
+		expect(q('[data-testid="f"]')?.getAttribute("aria-describedby")).toBeNull();
+		cleanup();
+	});
+
+	it("gives a caption-less control a host element for its error", () => {
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="todos-new-title"
+				placeholder="Template title"
+				value=""
+				onInput={() => {}}
+				error="Title is required."
+			/>
+		));
+		const input = q<HTMLInputElement>('[data-testid="todos-new-title"]');
+		expect(input?.parentElement?.tagName).toBe("DIV");
+		expect(input?.parentElement?.getAttribute("class")).toBe("tc-field");
+		expect(q('[data-testid="todos-new-title-error"]')?.textContent).toBe(
+			"Title is required.",
+		);
+		expect(input?.getAttribute("aria-invalid")).toBe("true");
+		cleanup();
+	});
+
+	it("drops the host element again when the bare control's error clears", () => {
+		const [error, setError] = createSignal<string | null>(null);
+		const { q, cleanup } = mount(() => (
+			<TextField
+				data-testid="bare"
+				value=""
+				onInput={() => {}}
+				error={error()}
+			/>
+		));
+		expect(
+			q('[data-testid="bare"]')?.parentElement?.getAttribute("class"),
+		).toBeNull();
+
+		setError("Required.");
+		expect(
+			q('[data-testid="bare"]')?.parentElement?.getAttribute("class"),
+		).toBe("tc-field");
+		expect(q('[data-testid="bare-error"]')?.textContent).toBe("Required.");
+
+		setError(null);
+		expect(
+			q('[data-testid="bare"]')?.parentElement?.getAttribute("class"),
+		).toBeNull();
+		expect(q('[data-testid="bare-error"]')).toBeNull();
+		cleanup();
+	});
+
+	it("wires the same association on a labelled select", () => {
+		const { q, cleanup } = mount(() => (
+			<SelectField
+				label="Unit"
+				data-testid="goal-unit"
+				value="coins"
+				error="Pick a unit."
+			>
+				<option value="coins">coins</option>
+			</SelectField>
+		));
+		const select = q<HTMLSelectElement>('[data-testid="goal-unit"]');
+		expect(select?.tagName).toBe("SELECT");
+		expect(select?.getAttribute("aria-invalid")).toBe("true");
+		const describedBy = select?.getAttribute("aria-describedby") ?? "";
+		expect(document.getElementById(describedBy)?.textContent).toBe(
+			"Pick a unit.",
+		);
+		expect(q('[data-testid="goal-unit-error"]')?.tagName).toBe("SPAN");
+		expect(select?.parentElement?.tagName).toBe("LABEL");
+		cleanup();
+	});
+
+	it("wraps a bare select with its error", () => {
+		const { q, cleanup } = mount(() => (
+			<SelectField data-testid="unit" value="coins" error="Pick a unit.">
+				<option value="coins">coins</option>
+			</SelectField>
+		));
+		const select = q('[data-testid="unit"]');
+		expect(select?.parentElement?.getAttribute("class")).toBe("tc-field");
+		expect(q('[data-testid="unit-error"]')?.textContent).toBe("Pick a unit.");
+		cleanup();
+	});
+
+	it("renders a textarea's error inside its label, after the control", () => {
+		const { q, cleanup } = mount(() => (
+			<TextArea data-testid="qr-paste" value="" error="Not a payload.">
+				Or paste the QR text
+			</TextArea>
+		));
+		const area = q<HTMLTextAreaElement>('[data-testid="qr-paste"]');
+		expect(area?.getAttribute("aria-invalid")).toBe("true");
+		const error = q('[data-testid="qr-paste-error"]');
+		expect(error?.textContent).toBe("Not a payload.");
+		expect(error?.parentElement?.tagName).toBe("LABEL");
+		expect(area?.parentElement?.tagName).toBe("LABEL");
 		cleanup();
 	});
 });

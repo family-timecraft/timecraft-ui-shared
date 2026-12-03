@@ -26,6 +26,7 @@ src/
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
+├── ErrorDisplay.tsx + .css  # FieldError/FormError — the shared error styling
 ├── Field.tsx + Field.css    # field family: box applied internally + choice rows
 ├── Logo.tsx  + Logo.css     # brand lockup (mark before the wordmark)
 ├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
@@ -37,8 +38,8 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (62)
-└── *.test.ts / .mjs         # logic + style-contract tests (35)
+├── *.test.tsx               # rendered component tests (81)
+└── *.test.ts / .mjs         # logic + style-contract tests (38)
 docs/
 └── README.md                # this file
 
@@ -83,14 +84,28 @@ vitest.config.ts             # root: solid plugin + jsdom
    radio is not a group: the radiogroup stays the call site's business
    (`ActionsRow role="radiogroup"`, a `<fieldset>`), so no group ARIA is
    invented here.
+9. **Error display**: validation errors render through `FieldError`
+   (directly beneath one control) and `FormError` (beneath the form), styled
+   once in `ErrorDisplay.css`. `TextField`, `SelectField` and `TextArea` take
+   an optional `error` prop that renders the embedded `FieldError` and wires
+   `aria-invalid="true"` plus `aria-describedby` to its generated id — both
+   applied after the rest spread, so the association cannot be overridden
+   while an error is set — and derives the element's `data-testid` from the
+   control's (`goal-name` → `goal-name-error`). The choice rows take no
+   `error`: their `<label>` is an inline-flex caption row, so a group error
+   uses a standalone `FieldError` beneath the group (with the group's
+   `aria-describedby` pointing at it). Without an error the field DOM is
+   unchanged; with one, the caption-less branch (which has no `<label>` to
+   hold the error) gains its `<div class="tc-field">` host.
 
 ## 4. Component scope
 
-The library ships Card/ActionsRow, Button, state displays, the Field family
-(text/select/textarea plus the `CheckboxField`/`RadioField` choice rows), the
-Logo lockup, DataTable/SortableTh, Modal, SelectField, TabBar, and Tabs.
-Tooltip, popover dropdown, separator, and anchor polymorphism are deliberately
-not included until a real requirement appears.
+The library ships Card/ActionsRow, Button, state displays, the error
+displays (`FieldError` for one control, `FormError` for a form), the Field
+family (text/select/textarea plus the `CheckboxField`/`RadioField` choice
+rows), the Logo lockup, DataTable/SortableTh, Modal, SelectField, TabBar,
+and Tabs. Tooltip, popover dropdown, separator, and anchor polymorphism are
+deliberately not included until a real requirement appears.
 
 `TabBar` and `Tabs` split the two tab shapes the apps actually use: `TabBar`
 is the strip alone (the shell's top nav, the PWA's pairing switch) with
@@ -106,7 +121,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 97 tests: 62 rendered component + 35 logic/style |
+| `pnpm test`      | `vitest run` — 119 tests: 81 rendered component + 38 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -128,7 +143,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 62 rendered tests alongside the 35 logic/style ones:
+Coverage is now 81 rendered tests alongside the 38 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

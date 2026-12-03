@@ -163,6 +163,50 @@ describe("Field.css", () => {
 	});
 });
 
+describe("ErrorDisplay.css", () => {
+	const css = readStylesheet("ErrorDisplay.css");
+
+	it("pins the shared error fallbacks (the desktop's existing rendering)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-danger-text": "#7a2222",
+			"--shared-fallback-error-font-size": "0.85rem",
+			"--shared-fallback-error-font-weight": "400",
+		});
+	});
+
+	it("declares the field error as a line beneath its control, on the chain", () => {
+		const field = declarations(ruleBody(css, ".tc-field-error"));
+		expect(Object.keys(field).sort()).toEqual([
+			"color",
+			"display",
+			"font-size",
+			"font-weight",
+			"margin-top",
+		]);
+		expect(field.display).toBe("block");
+		expect(field["margin-top"]).toBe("0.25rem");
+		expectTokenChain(field.color);
+		expectTokenChain(field["font-size"]);
+		expectTokenChain(field["font-weight"]);
+	});
+
+	it("reserves the form error's line and reads the same chain", () => {
+		const form = declarations(ruleBody(css, ".tc-form-error"));
+		expect(Object.keys(form).sort()).toEqual([
+			"color",
+			"font-size",
+			"font-weight",
+			"min-height",
+		]);
+		// the rule editor renders its paragraph unconditionally; an empty one
+		// still holds one line so the dialog cannot jump when a message lands
+		expect(form["min-height"]).toBe("1.2em");
+		expectTokenChain(form.color);
+		expectTokenChain(form["font-size"]);
+		expectTokenChain(form["font-weight"]);
+	});
+});
+
 describe("Tabs.css", () => {
 	const css = readStylesheet("Tabs.css");
 
