@@ -264,7 +264,8 @@ export type SelectFieldProps = Omit<
  * `aria-label` or a heading rather than a wrap-label. With no label there is
  * nothing to wrap, so the control is rendered bare rather than inside an
  * empty `<label>` — an empty label would be an accessibility regression, and
- * the structure is read once, exactly as `DataTable` reads `wrapClass`.
+ * the structure is read once when the component renders, not tracked
+ * thereafter.
  *
  * `value` is split out and applied in an effect instead of being spread onto
  * the element, because the options arrive through `children`: they are

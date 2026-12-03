@@ -1,18 +1,22 @@
 import { splitProps } from "solid-js";
 import type { JSX } from "solid-js";
 import { Button } from "./Button";
+import { joinClasses } from "./className";
 import { resolveAriaSort, resolveSortLabel } from "./sortable";
+import "./Table.css";
 
 export type DataTableProps = Omit<
 	JSX.HTMLAttributes<HTMLTableElement>,
 	"children" | "ref"
 > & {
 	/**
-	 * Optional scroll wrapper rendered around the table. The package cannot
-	 * reference the apps' CSS-module classes, so the wrapper's class comes
-	 * from the caller and its presence decides the structure — pass it as a
-	 * static value, as every call site does (it is read once when the
-	 * component renders, not tracked thereafter).
+	 * Delta class appended to the component's own scroll wrapper — the
+	 * wrapper always renders, with the package's `tc-table-wrap` chrome, so
+	 * this carries only what the call site needs beyond the baseline (the
+	 * ledgers' capped height). The package cannot reference the apps'
+	 * CSS-module classes, hence the split. Pass it as a static value, as
+	 * every call site does: it is read once when the component renders, not
+	 * tracked thereafter.
 	 */
 	wrapClass?: string;
 	ref?: HTMLTableElement | ((el: HTMLTableElement) => void);
@@ -21,21 +25,34 @@ export type DataTableProps = Omit<
 
 /**
  * The `<table>` shell: rows, `<thead>` and `<tbody>` stay with the caller
- * (no column DSL), while the wrapper div and
- * the table's attributes are absorbed here. Everything (`class`, caption,
+ * (no column DSL), while the wrapper div and the table's attributes are
+ * absorbed here. The table's chrome (`tc-table`: width, collapse, cells,
+ * dividers, the `SortableTh` button reset) is joined onto the caller's own
+ * `class`, which carries feature deltas only — a call site never
+ * redeclares the standard styling. Everything else (`caption`,
  * `data-testid`, `aria-*`) forwards to the table, which is where those
- * attributes live today; the wrapper gets only `wrapClass`.
+ * attributes live today; the wrapper gets `wrapClass` on top of its own
+ * class.
  */
 export function DataTable(props: DataTableProps) {
-	const [local, rest] = splitProps(props, ["wrapClass", "ref", "children"]);
+	const [local, rest] = splitProps(props, [
+		"wrapClass",
+		"ref",
+		"children",
+		"class",
+	]);
 
 	const table = (
-		<table ref={local.ref} {...rest}>
+		<table
+			ref={local.ref}
+			class={joinClasses("tc-table", local.class)}
+			{...rest}
+		>
 			{local.children}
 		</table>
 	);
 
-	return local.wrapClass ? <div class={local.wrapClass}>{table}</div> : table;
+	return <div class={joinClasses("tc-table-wrap", local.wrapClass)}>{table}</div>;
 }
 
 export type SortableThProps = Omit<

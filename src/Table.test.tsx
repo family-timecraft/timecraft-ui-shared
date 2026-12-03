@@ -3,7 +3,7 @@ import { DataTable, SortableTh } from "./Table";
 import { mount } from "./testUtils";
 
 describe("DataTable", () => {
-	it("renders the table with the caller's class and testid", () => {
+	it("joins the shared chrome onto the table, with the caller's class after it", () => {
 		const { q, cleanup } = mount(() => (
 			<DataTable class="styles-table" data-testid="details-table">
 				<caption>Rows</caption>
@@ -11,23 +11,26 @@ describe("DataTable", () => {
 		));
 		const table = q('[data-testid="details-table"]');
 		expect(table?.tagName).toBe("TABLE");
-		expect(table?.getAttribute("class")).toBe("styles-table");
+		expect(table?.getAttribute("class")).toBe("tc-table styles-table");
 		expect(table?.querySelector("caption")?.textContent).toBe("Rows");
 		cleanup();
 	});
 
-	it("has no wrapper unless wrapClass is given", () => {
-		const { container, cleanup } = mount(() => (
+	it("always renders the shared scroll wrapper around the table", () => {
+		const { q, cleanup } = mount(() => (
 			<DataTable>
 				<tbody />
 			</DataTable>
 		));
-		expect(container.firstElementChild?.tagName).toBe("TABLE");
-		expect(container.children).toHaveLength(1);
+		const table = q("table");
+		const wrapper = table?.parentElement;
+		expect(wrapper?.tagName).toBe("DIV");
+		expect(wrapper?.getAttribute("class")).toBe("tc-table-wrap");
+		expect(table?.getAttribute("class")).toBe("tc-table");
 		cleanup();
 	});
 
-	it("wraps in the caller's scroll div when wrapClass is supplied", () => {
+	it("appends the caller's delta class to the wrapper", () => {
 		const { q, cleanup } = mount(() => (
 			<DataTable wrapClass="styles-tableWrap" data-testid="rules-table">
 				<tbody />
@@ -36,7 +39,9 @@ describe("DataTable", () => {
 		const table = q('[data-testid="rules-table"]');
 		const wrapper = table?.parentElement;
 		expect(wrapper?.tagName).toBe("DIV");
-		expect(wrapper?.getAttribute("class")).toBe("styles-tableWrap");
+		expect(wrapper?.getAttribute("class")).toBe(
+			"tc-table-wrap styles-tableWrap",
+		);
 		expect(wrapper?.querySelector("table")).not.toBeNull();
 		cleanup();
 	});

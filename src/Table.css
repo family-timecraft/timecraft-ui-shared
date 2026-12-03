@@ -1,0 +1,48 @@
+/**
+ * Data-table chrome — the width/collapse/cell/divider styling every
+ * `DataTable` renders (Table.tsx joins it onto the table itself, so a call
+ * site never passes it), plus the scroll wrapper's baseline, instead of
+ * four feature modules redeclaring the same rules. The header-button reset
+ * covers the package's own `SortableTh` control.
+ *
+ * Token policy, consistent with Card.css/Field.css: the divider reads the
+ * full `var(--app-*, var(--shared-fallback-*, literal))` chain and the
+ * literal equals the value the pre-consolidation copies rendered. Layout a
+ * call site alone knows — a capped scroll body, a nowrap column — stays at
+ * the call site and appends through `wrapClass`/`class`.
+ */
+:root {
+	--shared-fallback-divider: #eef5f1;
+}
+
+.tc-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+
+.tc-table th,
+.tc-table td {
+	text-align: left;
+	padding: 0.5rem;
+	border-bottom: 1px solid
+		var(--app-divider, var(--shared-fallback-divider, #eef5f1));
+}
+
+/* SortableTh's header button: strip the button chrome so the header reads
+   as a header while keeping the click affordance. */
+.tc-table th button {
+	border: none;
+	background: none;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	padding: 0;
+	color: inherit;
+}
+
+/* The wrapper around the table scrolls horizontally; a caller's cap
+   (`max-height` via `wrapClass`) makes the overflow-y axis auto too. */
+.tc-table-wrap {
+	overflow-x: auto;
+}

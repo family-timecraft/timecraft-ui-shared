@@ -29,7 +29,7 @@ src/
 ├── ErrorDisplay.tsx + .css  # FieldError/FormError — the shared error styling
 ├── Field.tsx + Field.css    # field family: box applied internally + choice rows
 ├── Logo.tsx  + Logo.css     # brand lockup (mark before the wordmark)
-├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
+├── Table.tsx  + Table.css  # DataTable (shared chrome + wrapper) / SortableTh
 ├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
 ├── Modal.tsx  + Modal.css   # dialog shell: overlay, panel, heading pair
 ├── modal.ts                 # the Escape/dismissable guard (pure, tested)
@@ -99,6 +99,12 @@ vitest.config.ts             # root: solid plugin + jsdom
    `aria-describedby` pointing at it). Without an error the field DOM is
    unchanged; with one, the caption-less branch (which has no `<label>` to
    hold the error) gains its `<div class="tc-field">` host.
+10. **Table chrome**: `DataTable` joins `tc-table` onto the table and always
+    renders the `tc-table-wrap` scroll wrapper itself — width, collapse,
+    cell padding, dividers and the `SortableTh` button reset live in
+    `Table.css`. The caller's `class` carries feature deltas only (a nowrap
+    column) and `wrapClass` appends to the wrapper (a capped scroll height),
+    so no call site redeclares the standard styling.
 
 ## 4. Component scope
 
@@ -123,7 +129,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 119 tests: 81 rendered component + 38 logic/style |
+| `pnpm test`      | `vitest run` — 122 tests: 81 rendered component + 41 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -145,7 +151,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 81 rendered tests alongside the 38 logic/style ones:
+Coverage is now 81 rendered tests alongside the 41 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

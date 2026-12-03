@@ -209,6 +209,39 @@ describe("ErrorDisplay.css", () => {
 	});
 });
 
+describe("Table.css", () => {
+	const css = readStylesheet("Table.css");
+
+	it("pins the shared divider fallback (pre-consolidation `.table` value)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-divider": "#eef5f1",
+		});
+	});
+
+	it("declares the table chrome and reads the divider through the chain", () => {
+		const table = declarations(ruleBody(css, ".tc-table"));
+		expect(Object.keys(table).sort()).toEqual([
+			"border-collapse",
+			"font-size",
+			"width",
+		]);
+		expect(table.width).toBe("100%");
+		expect(table["font-size"]).toBe("0.9rem");
+		const cell = declarations(ruleBody(css, ".tc-table th,\n.tc-table td"));
+		expect(cell).toMatchObject({
+			"text-align": "left",
+			padding: "0.5rem",
+		});
+		expectTokenChain(cell["border-bottom"]);
+	});
+
+	it("keeps the scroll wrapper on its own rule", () => {
+		const wrap = declarations(ruleBody(css, ".tc-table-wrap"));
+		expect(Object.keys(wrap)).toEqual(["overflow-x"]);
+		expect(wrap["overflow-x"]).toBe("auto");
+	});
+});
+
 describe("Tabs.css", () => {
 	const css = readStylesheet("Tabs.css");
 
