@@ -44,6 +44,37 @@ describe("Card", () => {
 		expect(surface?.getAttribute("aria-label")).toBe("Parent dashboard");
 		cleanup();
 	});
+
+	it("renders the panel stack with its derived copy treatment", () => {
+		const { q, cleanup } = mount(() => (
+			<Card stacked class="app-card" data-testid="stacked-card">
+				<h2>Title</h2>
+			</Card>
+		));
+		expect(q('[data-testid="stacked-card"]')?.getAttribute("class")).toBe(
+			"tc-card tc-card--stacked tc-card--heading-panel tc-card--paragraphs-muted app-card",
+		);
+		cleanup();
+	});
+
+	it("renders the per-screen treatments when asked", () => {
+		const { q, cleanup } = mount(() => (
+			<Card
+				size="compact"
+				stacked
+				heading="native"
+				paragraphs="plain"
+				subheadings
+				data-testid="devices-card"
+			>
+				x
+			</Card>
+		));
+		expect(q('[data-testid="devices-card"]')?.getAttribute("class")).toBe(
+			"tc-card tc-card--compact tc-card--stacked tc-card--subheadings",
+		);
+		cleanup();
+	});
 });
 
 describe("ActionsRow", () => {

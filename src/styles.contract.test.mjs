@@ -117,6 +117,48 @@ describe("Card.css", () => {
 		]);
 		expectTokenChain(Object.values(box).join("\n"));
 	});
+
+	it("pins the panel-stack gap baseline (seven pre-consolidation `.card` values)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-card-gap": "0.5rem",
+		});
+	});
+
+	it("declares the panel stack and reads its gap through the chain", () => {
+		const stack = declarations(ruleBody(css, ".tc-card--stacked"));
+		expect(Object.keys(stack).sort()).toEqual([
+			"display",
+			"gap",
+			"grid-template-columns",
+		]);
+		expect(stack.display).toBe("grid");
+		expect(stack["grid-template-columns"]).toBe("minmax(0, 1fr)");
+		expectTokenChain(stack.gap);
+	});
+
+	it("pins the margin resets the grid gap replaces", () => {
+		const reset = declarations(
+			ruleBody(css, ".tc-card--stacked h2,\n.tc-card--stacked p"),
+		);
+		expect(reset).toEqual({ margin: "0" });
+	});
+
+	it("pins the copy treatments and their opt-outs", () => {
+		const heading = declarations(ruleBody(css, ".tc-card--heading-panel h2"));
+		expect(Object.keys(heading)).toEqual(["font-size"]);
+		expect(heading["font-size"]).toBe("1rem");
+		const paragraphs = declarations(
+			ruleBody(css, ".tc-card--paragraphs-muted p"),
+		);
+		expect(Object.keys(paragraphs)).toEqual(["color"]);
+		expectTokenChain(paragraphs.color);
+		// `native` headings and `plain` paragraphs are the absence of a rule:
+		// those screens keep their own pixels with nothing to override
+		expect(css).not.toContain("--heading-native");
+		expect(css).not.toContain("--paragraphs-plain");
+		const subheadings = declarations(ruleBody(css, ".tc-card--subheadings h3"));
+		expect(subheadings).toEqual({ margin: "0" });
+	});
 });
 
 describe("ActionsRow.css", () => {

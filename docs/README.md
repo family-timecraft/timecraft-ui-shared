@@ -20,9 +20,10 @@ The relay server does not use it.
 ```text
 src/
 ├── index.ts                 # barrel — the only import surface apps may use
-├── Card.tsx  + Card.css     # panel container (size: default | compact)
+├── Card.tsx  + Card.css     # panel container (size + opt-in stack/copy)
+├── card.ts                  # Card's derived panel classes (pure, tested)
 ├── ActionsRow.tsx + .css    # wrapping button toolbar (gap token)
-├── Button.tsx + .css        # the apps' <button> (busy / busyLabel, opt-in variant & size)
+├── Button.tsx + .css        # the apps' <button> (busy / busyLabel, opt-in)
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
@@ -38,8 +39,8 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (85)
-└── *.test.ts / .mjs         # logic + style-contract tests (49)
+├── *.test.tsx               # rendered component tests (87)
+└── *.test.ts / .mjs         # logic + style-contract tests (60)
 docs/
 └── README.md                # this file
 
@@ -117,6 +118,24 @@ vitest.config.ts             # root: solid plugin + jsdom
     the disabled gate and the focus ring live in `Button.css` and read the
     token chain. This is what lets the apps drop their per-module
     `.primaryButton`/`.btn` copies.
+12. **Opt-in panel stack**: `Card` carries only the box until `stacked`
+    is set, so the PWA's family/pairing cards keep the plain element.
+    `stacked` joins `tc-card--stacked` — the single-column grid, the gap
+    token and the `h2`/`p` margin resets the gap replaces — plus the panel
+    copy treatment by default (`tc-card--heading-panel` for the 1rem
+    titles, `tc-card--paragraphs-muted` for the modal-muted paragraphs),
+    which is what lets the desktop drop its nine `.card` rule sets. The
+    screens that never declared a piece opt out per axis:
+    `heading="native"` (connected-devices' UA-sized titles),
+    `paragraphs="plain"` (Details, banking and connected-devices keep
+    their own paragraph inks — a class ships only where a rule exists, so
+    an opt-out is an absence, never an override fighting the cascade), and
+    `subheadings` adds the `h3` reset only where TagRules and
+    connected-devices declared it (Todos, Details and Settings' Limits
+    keep their UA margins). Gap deltas stay element-scoped tokens
+    (`--app-card-gap` on the call site's own class, the
+    `--app-actions-gap` pattern), so the app and the package never declare
+    the same property.
 
 ## 4. Component scope
 
@@ -141,7 +160,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 123 tests: 82 rendered component + 41 logic/style |
+| `pnpm test`      | `vitest run` — 147 tests: 87 rendered component + 60 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -163,7 +182,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 82 rendered tests alongside the 41 logic/style ones:
+Coverage is now 87 rendered tests alongside the 60 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

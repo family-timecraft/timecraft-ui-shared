@@ -1,7 +1,12 @@
 /**
  * Card box — the single source for the panel styling that six desktop CSS
  * modules and the PWA's family/pairing sheets used to declare separately
- * (extraction audit §2.2).
+ * (extraction audit §2.2), plus the panel stack and copy treatment the
+ * desktop's nine `.card` modules layered on top of the box: a
+ * single-column grid whose gap replaces the children's typographic
+ * margins, the 1rem panel titles, the muted paragraphs and the zeroed
+ * sub-heading margins. Each is opt-in through `Card`'s props, so a surface
+ * that never declared them (the PWA's cards) renders the plain box.
  *
  * `--shared-fallback-*` below is the package-owned baseline; apps override
  * through `--app-*` (the PWA sets `--app-card-padding: 0.9rem`, which is its
@@ -19,6 +24,9 @@
 	--shared-fallback-card-border-compact: #ccc;
 	--shared-fallback-card-radius-compact: 8px;
 	--shared-fallback-card-padding-compact: 1rem;
+	/* panel stack gap — seven desktop `.card` modules' value; Details
+	   (0.75rem) and connected-devices (1rem) set `--app-card-gap` */
+	--shared-fallback-card-gap: 0.5rem;
 }
 
 .tc-card {
@@ -53,4 +61,42 @@
 		--app-card-padding-compact,
 		var(--shared-fallback-card-padding-compact, 1rem)
 	);
+}
+
+/* The panel stack: a single-column grid whose gap replaces the children's
+ * former margins — the typographic resets below would otherwise double
+ * into the gap (the nine modules' shared `.card` rationale). Gap was
+ * 0.5rem in seven of them, 0.75rem in Details and 1rem in
+ * connected-devices, so 0.5rem is the baseline and those two set
+ * `--app-card-gap` on their own class — same pattern as the shell's
+ * `--app-actions-gap`, so the app and the package never declare `gap` on
+ * the same element, in either cascade order. */
+.tc-card--stacked {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--app-card-gap, var(--shared-fallback-card-gap, 0.5rem));
+}
+
+.tc-card--stacked h2,
+.tc-card--stacked p {
+	margin: 0;
+}
+
+/* Copy treatments — a class ships only where a rule exists: `native`
+ * headings and `plain` paragraphs are the absence of one, which is how
+ * connected-devices (UA-sized titles), Details and banking (their own
+ * paragraph inks, including `.hint`'s warning) keep their pre-extraction
+ * pixels with no override to fight the cascade. */
+.tc-card--heading-panel h2 {
+	font-size: 1rem;
+}
+
+.tc-card--paragraphs-muted p {
+	color: var(--app-modal-muted, var(--shared-fallback-modal-muted, #4c6a5d));
+}
+
+/* TagRules and connected-devices declared the `h3` reset; Todos, Details
+ * and Settings' Limits render their sub-headings with the UA margins. */
+.tc-card--subheadings h3 {
+	margin: 0;
 }

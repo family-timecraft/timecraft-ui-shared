@@ -17,7 +17,8 @@ export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export type { ButtonSize, ButtonType, ButtonVariant } from "./button";
 export { Card } from "./Card";
-export type { CardProps, CardSize } from "./Card";
+export type { CardProps } from "./Card";
+export type { CardHeading, CardParagraphs, CardSize } from "./card";
 export { FieldError, FormError } from "./ErrorDisplay";
 export type { FieldErrorProps, FormErrorProps } from "./ErrorDisplay";
 export {
