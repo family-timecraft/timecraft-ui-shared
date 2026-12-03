@@ -1,6 +1,12 @@
 import { createSignal } from "solid-js";
 import { describe, expect, it } from "vitest";
-import { CheckboxField, SelectField, TextArea, TextField } from "./Field";
+import {
+	CheckboxField,
+	RadioField,
+	SelectField,
+	TextArea,
+	TextField,
+} from "./Field";
 import { mount } from "./testUtils";
 
 describe("TextField", () => {
@@ -115,6 +121,81 @@ describe("CheckboxField", () => {
 		expect(label?.getAttribute("class")).toBe("checkboxLabel");
 		expect(label?.firstChild).toBe(typed);
 		expect(label?.textContent).toBe("Mon");
+		cleanup();
+	});
+
+	it("keeps the wrapping label and forwards aria-label when there is no caption", () => {
+		const { q, cleanup } = mount(() => (
+			<CheckboxField
+				data-testid="todo-active-t1"
+				aria-label="Active: t1"
+				checked
+				onChange={() => {}}
+			/>
+		));
+		const typed = q<HTMLInputElement>('[data-testid="todo-active-t1"]');
+		expect(typed?.getAttribute("type")).toBe("checkbox");
+		// the label is the control's usual element even with no caption text
+		expect(typed?.parentElement?.tagName).toBe("LABEL");
+		expect(typed?.parentElement?.textContent?.trim()).toBe("");
+		// and the accessible name the call site supplies reaches the input
+		expect(typed?.getAttribute("aria-label")).toBe("Active: t1");
+		// no box, no invented class: the input keeps the cell's bare look
+		expect(typed?.getAttribute("class")).toBeNull();
+		cleanup();
+	});
+});
+
+describe("RadioField", () => {
+	it("supplies type=radio with the option caption following the control", () => {
+		const { q, cleanup } = mount(() => (
+			<RadioField
+				name="rules-period"
+				value="week"
+				data-testid="rules-period-week"
+				checked
+				onChange={() => {}}
+			>
+				{" "}
+				week
+			</RadioField>
+		));
+		const typed = q<HTMLInputElement>('[data-testid="rules-period-week"]');
+		expect(typed?.getAttribute("type")).toBe("radio");
+		expect(typed?.name).toBe("rules-period");
+		expect(typed?.value).toBe("week");
+		expect(typed?.checked).toBe(true);
+		const label = typed?.parentElement;
+		expect(label?.tagName).toBe("LABEL");
+		expect(label?.firstChild).toBe(typed);
+		expect(label?.textContent).toBe(" week");
+		// no shared field box: a radio is not a text input
+		expect(typed?.getAttribute("class")).toBeNull();
+		cleanup();
+	});
+
+	it("keeps class on the label and forwards the change event", () => {
+		let seen: string | undefined;
+		const { q, cleanup } = mount(() => (
+			<RadioField
+				class="periodOption"
+				data-testid="rules-cleanup-period-today"
+				value="today"
+				checked={false}
+				type="text"
+				onChange={(event) => (seen = event.currentTarget.value)}
+			>
+				today
+			</RadioField>
+		));
+		const typed = q<HTMLInputElement>(
+			'[data-testid="rules-cleanup-period-today"]',
+		);
+		expect(typed?.parentElement?.getAttribute("class")).toBe("periodOption");
+		// a call site's type cannot override the component's
+		expect(typed?.getAttribute("type")).toBe("radio");
+		typed?.click();
+		expect(seen).toBe("today");
 		cleanup();
 	});
 });
