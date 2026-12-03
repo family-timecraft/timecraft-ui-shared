@@ -240,8 +240,12 @@ describe("Table.css", () => {
 		expect(Object.keys(wrap)).toEqual(["overflow-x"]);
 		expect(wrap["overflow-x"]).toBe("auto");
 		const head = declarations(ruleBody(css, ".tc-table--muted-head thead th"));
-		expect(head["font-weight"]).toBe("600");
+		expectTokenChain(head["font-weight"]);
+		expect(head["font-weight"]).toContain("600");
 		expectTokenChain(head.color);
+		const button = declarations(ruleBody(css, ".tc-table th button"));
+		expectTokenChain(button["font-weight"]);
+		expect(button["font-weight"]).toContain("600");
 		const nowrap = declarations(ruleBody(css, ".tc-table--nowrap-first td:first-child"));
 		expect(nowrap["white-space"]).toBe("nowrap");
 	});
@@ -287,7 +291,8 @@ describe("Tabs.css", () => {
 			"color",
 			"font-weight",
 		]);
-		expect(active["font-weight"]).toBe("600");
+		expectTokenChain(active["font-weight"]);
+		expect(active["font-weight"]).toContain("600");
 		expectTokenChain(active["border-bottom-color"]);
 		expectTokenChain(active.color);
 	});
