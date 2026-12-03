@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
  * pin both halves of the house contract: the baseline values that must keep
  * rendering the original pixels, and the `var(--app-*, var(--shared-fallback-*,
  * literal))` chain every declaration must follow. Changing a value here is a
- * visual change and has to be deliberate.
+ * visual change and has to be deliberate. `Button.css` is the consolidated
+ * form of the button styles four desktop modules used to declare
+ * separately, pinned to those same original values.
  *
  * Deliberately plain ESM rather than TypeScript: this package must not grow a
  * `@types/node` dependency just to read two files, and `tsc --noEmit` (allowJs
@@ -246,7 +248,9 @@ describe("Table.css", () => {
 		const button = declarations(ruleBody(css, ".tc-table th button"));
 		expectTokenChain(button["font-weight"]);
 		expect(button["font-weight"]).toContain("600");
-		const nowrap = declarations(ruleBody(css, ".tc-table--nowrap-first td:first-child"));
+		const nowrap = declarations(
+			ruleBody(css, ".tc-table--nowrap-first td:first-child"),
+		);
 		expect(nowrap["white-space"]).toBe("nowrap");
 	});
 });
@@ -302,5 +306,59 @@ describe("Tabs.css", () => {
 		expect(declarations(ruleBody(css, ".tc-tabs-panel[hidden]"))).toEqual({
 			display: "none",
 		});
+	});
+});
+
+describe("Button.css", () => {
+	const css = readStylesheet("Button.css");
+
+	it("pins the shared skeleton (cursor and border geometry)", () => {
+		expect(declarations(ruleBody(css, ".tc-btn"))).toEqual({
+			"border-style": "solid",
+			"border-width": "1px",
+			cursor: "pointer",
+		});
+	});
+
+	it("pins the standard box (pre-consolidation toolbar/dialog values)", () => {
+		expect(declarations(ruleBody(css, ".tc-btn--md"))).toMatchObject({
+			"border-radius": "10px",
+			font: "inherit",
+			padding: "0.5rem 0.75rem",
+		});
+	});
+
+	it("pins the compact box (pre-consolidation row values)", () => {
+		expect(declarations(ruleBody(css, ".tc-btn--sm"))).toMatchObject({
+			"border-radius": "8px",
+			"font-size": "0.8rem",
+			padding: "0.2rem 0.65rem",
+		});
+	});
+
+	it("declares each variant's colours through the token chain only", () => {
+		for (const selector of [
+			".tc-btn--primary",
+			".tc-btn--secondary",
+			".tc-btn--outline",
+		]) {
+			const body = declarations(ruleBody(css, selector));
+			expect(Object.keys(body).sort()).toEqual([
+				"background",
+				"border-color",
+				"color",
+			]);
+			expectTokenChain(Object.values(body).join("\n"));
+		}
+	});
+
+	it("pins the disabled gate and the focus ring", () => {
+		expect(declarations(ruleBody(css, ".tc-btn:disabled"))).toEqual({
+			cursor: "not-allowed",
+			opacity: "0.55",
+		});
+		const ring = declarations(ruleBody(css, ".tc-btn:focus-visible"));
+		expect(Object.keys(ring).sort()).toEqual(["outline", "outline-offset"]);
+		expectTokenChain(ring.outline);
 	});
 });

@@ -21,6 +21,24 @@ describe("Button", () => {
 		cleanup();
 	});
 
+	it("renders no package class until a variant or size is set", () => {
+		const { q, cleanup } = mount(() => <Button>Plain</Button>);
+		expect(q<HTMLButtonElement>("button")?.hasAttribute("class")).toBe(false);
+		cleanup();
+	});
+
+	it("joins its variant classes with the caller's class last", () => {
+		const { q, cleanup } = mount(() => (
+			<Button variant="primary" size="sm" class="cta">
+				Save
+			</Button>
+		));
+		expect(q<HTMLButtonElement>("button")?.getAttribute("class")).toBe(
+			"tc-btn tc-btn--primary tc-btn--sm cta",
+		);
+		cleanup();
+	});
+
 	it("defaults type to button and lets an explicit one win", () => {
 		const first = mount(() => <Button>Plain</Button>);
 		expect(first.q<HTMLButtonElement>("button")?.getAttribute("type")).toBe(

@@ -15,7 +15,7 @@ export { ActionsRow } from "./ActionsRow";
 export type { ActionsRowProps } from "./ActionsRow";
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
-export type { ButtonType } from "./button";
+export type { ButtonSize, ButtonType, ButtonVariant } from "./button";
 export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
 export { FieldError, FormError } from "./ErrorDisplay";

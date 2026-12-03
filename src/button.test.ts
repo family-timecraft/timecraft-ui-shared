@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveButtonAttributes, resolveButtonChildren } from "./button";
+import {
+	resolveButtonAttributes,
+	resolveButtonClassName,
+	resolveButtonChildren,
+} from "./button";
 
 describe("resolveButtonAttributes", () => {
 	it("defaults type to button (the native default would submit forms)", () => {
@@ -69,5 +73,30 @@ describe("resolveButtonChildren", () => {
 
 	it("passes through absent children", () => {
 		expect(resolveButtonChildren({})).toBeUndefined();
+	});
+});
+
+describe("resolveButtonClassName", () => {
+	it("adds no package class without a variant or a size", () => {
+		expect(resolveButtonClassName({})).toBeUndefined();
+		expect(resolveButtonClassName({ variant: undefined })).toBeUndefined();
+		// the call site's own class passes through untouched
+		expect(resolveButtonClassName({ class: "cta" })).toBe("cta");
+	});
+
+	it("joins base, variant, the default md box and the caller's class in order", () => {
+		expect(resolveButtonClassName({ variant: "primary", class: "cta" })).toBe(
+			"tc-btn tc-btn--primary tc-btn--md cta",
+		);
+	});
+
+	it("emits the compact box for size='sm'", () => {
+		expect(resolveButtonClassName({ variant: "outline", size: "sm" })).toBe(
+			"tc-btn tc-btn--outline tc-btn--sm",
+		);
+	});
+
+	it("decorates on a size alone too", () => {
+		expect(resolveButtonClassName({ size: "sm" })).toBe("tc-btn tc-btn--sm");
 	});
 });

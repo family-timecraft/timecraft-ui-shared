@@ -10,8 +10,28 @@
  * component is adopted.
  */
 
+import { joinClasses } from "./className";
+
 /** Native button types TimeCraft uses (the fourth, `menu`, is not used). */
 export type ButtonType = "submit" | "reset" | "button";
+
+/** Colour variant of a decorated button — the rules live in `Button.css`. */
+export type ButtonVariant = "primary" | "secondary" | "outline";
+
+/**
+ * Box size of a decorated button: `md` is the standard toolbar/dialog box,
+ * `sm` the compact row box.
+ */
+export type ButtonSize = "sm" | "md";
+
+export type ButtonClassNameInput = {
+	/** Colour variant — with or without `size`, opts into the package styles. */
+	variant?: ButtonVariant;
+	/** Box size; defaults to `md` once the button is decorated. */
+	size?: ButtonSize;
+	/** The call site's own `class` prop, always joined last. */
+	class?: string | undefined;
+};
 
 export type ButtonAttributesInput = {
 	type?: ButtonType;
@@ -53,4 +73,27 @@ export function resolveButtonChildren<TBusyLabel, TChildren>(props: {
 	children?: TChildren;
 }): TBusyLabel | TChildren | undefined {
 	return props.busy && props.busyLabel ? props.busyLabel : props.children;
+}
+
+/**
+ * The `class` attribute the button renders.
+ *
+ * Without a `variant` or a `size` nothing from the package is added: an
+ * undecorated `<Button>` keeps rendering exactly like a plain `<button>`,
+ * which is what both apps' element selectors style today. Once decorated,
+ * the order is base → variant → size → caller, so the call site's own class
+ * comes last and can override the package's own.
+ */
+export function resolveButtonClassName(
+	props: ButtonClassNameInput,
+): string | undefined {
+	if (props.variant === undefined && props.size === undefined) {
+		return props.class;
+	}
+	return joinClasses(
+		"tc-btn",
+		props.variant === undefined ? undefined : `tc-btn--${props.variant}`,
+		`tc-btn--${props.size ?? "md"}`,
+		props.class,
+	);
 }

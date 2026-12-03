@@ -1,0 +1,69 @@
+/**
+ * Button variants — the opt-in chrome behind `variant` / `size` on <Button>.
+ *
+ * A plain <Button> carries no class from this file: these rules apply only
+ * to call sites that opt in, so the apps' element selectors keep owning
+ * undecorated buttons. The three looks and the two boxes were declared
+ * separately by the desktop's shell, banking, todos and admin-auth modules
+ * — the same solid CTA, neutral control and brand outline, in the standard
+ * toolbar/dialog box and the compact row box.
+ *
+ * Every colour reads the token chain; literals repeat the baseline so a
+ * missing token or an unloaded stylesheet still renders the original
+ * pixels.
+ */
+
+/* Shared skeleton: interaction and border geometry for every variant;
+ * the colour variants below supply the border's colour, background and
+ * text ink. */
+.tc-btn {
+	cursor: pointer;
+	border-width: 1px;
+	border-style: solid;
+}
+
+/* Standard box — toolbar and dialog buttons. */
+.tc-btn--md {
+	border-radius: 10px;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+}
+
+/* Compact box — dense row buttons. */
+.tc-btn--sm {
+	border-radius: 8px;
+	padding: 0.2rem 0.65rem;
+	font-size: 0.8rem;
+}
+
+/* The one solid, high-contrast CTA. */
+.tc-btn--primary {
+	border-color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	background: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	color: var(--app-text-inverse, var(--shared-fallback-text-inverse, #ffffff));
+}
+
+/* The neutral control: same box, quiet chrome. */
+.tc-btn--secondary {
+	border-color: var(--app-border, var(--shared-fallback-border, #d6e3dc));
+	background: var(--app-card-bg, var(--shared-fallback-card-bg, #ffffff));
+	color: var(--app-text, var(--shared-fallback-text, #15271f));
+}
+
+/* The outlined counterpart: shares the solid CTA's border and ink so one
+ * toolbar row has one height, without competing with it for attention. */
+.tc-btn--outline {
+	border-color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	background: var(--app-card-bg, var(--shared-fallback-card-bg, #ffffff));
+	color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+}
+
+.tc-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.tc-btn:focus-visible {
+	outline: 2px solid var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	outline-offset: 2px;
+}

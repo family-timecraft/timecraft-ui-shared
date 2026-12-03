@@ -22,7 +22,7 @@ src/
 ├── index.ts                 # barrel — the only import surface apps may use
 ├── Card.tsx  + Card.css     # panel container (size: default | compact)
 ├── ActionsRow.tsx + .css    # wrapping button toolbar (gap token)
-├── Button.tsx               # the apps' <button> (busy / busyLabel, no CSS)
+├── Button.tsx + .css        # the apps' <button> (busy / busyLabel, opt-in variant & size)
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
@@ -38,8 +38,8 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (81)
-└── *.test.ts / .mjs         # logic + style-contract tests (38)
+├── *.test.tsx               # rendered component tests (85)
+└── *.test.ts / .mjs         # logic + style-contract tests (49)
 docs/
 └── README.md                # this file
 
@@ -108,6 +108,15 @@ vitest.config.ts             # root: solid plugin + jsdom
     `firstColumn="nowrap"`, and `maxHeight` (the wrapper's scroll cap). The
     `class` prop remains generic forwarding only — no call site styles the
     table itself.
+11. **Opt-in button variants**: `Button` carries no package class until
+    `variant` or `size` is set, so an undecorated call site keeps the plain
+    `<button>` its own element selectors style. Setting either joins
+    `tc-btn`, `tc-btn--<variant>` and `tc-btn--<md|sm>` in that order with
+    the caller's `class` last; the box, the three colour variants
+    (`primary` solid brand, `secondary` neutral, `outline` brand-outlined),
+    the disabled gate and the focus ring live in `Button.css` and read the
+    token chain. This is what lets the apps drop their per-module
+    `.primaryButton`/`.btn` copies.
 
 ## 4. Component scope
 
