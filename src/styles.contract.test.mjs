@@ -144,14 +144,16 @@ describe("ActionsRow.css", () => {
 describe("Field.css", () => {
 	const css = readStylesheet("Field.css");
 
-	it("pins the field-box baseline (pre-consolidation dialog `.input` values)", () => {
+	it("pins the field-box baseline and its box model", () => {
 		const box = declarations(ruleBody(css, ".tc-field-input"));
 		expect(Object.keys(box).sort()).toEqual([
 			"border",
 			"border-radius",
+			"box-sizing",
 			"font",
 			"padding",
 		]);
+		expect(box["box-sizing"]).toBe("border-box");
 		expect(box["border-radius"]).toBe("10px");
 		expect(box.padding).toBe("0.5rem 0.75rem");
 		expect(box.font).toBe("inherit");

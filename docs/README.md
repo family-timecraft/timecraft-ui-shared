@@ -68,7 +68,9 @@ vitest.config.ts             # root: solid plugin + jsdom
 6. **Built-in field box**: the shared input chrome lives in `Field.css`
    and is applied by the field components themselves (`TextField`,
    `SelectField`, `TextArea` join it onto their control); it is not
-   exported, so a call site cannot forget it or redeclare it. `inputClass`
+   exported, so a call site cannot forget it or redeclare it — including its
+   `box-sizing: border-box`, so a call-site width composes with the box's
+   own padding and border. `inputClass`
    only *appends* the call site's own layout class — dialogs pair it with
    `width: 100%`, page rows let the control size to its content — and
    `CheckboxField`/`RadioField` take no box, since a text-field chrome around
