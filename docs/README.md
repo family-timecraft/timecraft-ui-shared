@@ -26,7 +26,7 @@ src/
 ├── button.ts                # Button's derived attrs + children (pure, tested)
 ├── StateMessage.tsx         # ErrorMessage/NoticeMessage/EmptyState/LoadingState
 ├── stateMessage.ts          # the ARIA-role default (pure, tested)
-├── Field.tsx + Field.css    # field family (box applied internally) + TextArea
+├── Field.tsx + Field.css    # field family: box applied internally + choice rows
 ├── Logo.tsx  + Logo.css     # brand lockup (mark before the wordmark)
 ├── Table.tsx                # DataTable (+optional wrapper) / SortableTh
 ├── sortable.ts              # sort label + aria-sort derivation (pure, tested)
@@ -37,7 +37,7 @@ src/
 ├── className.ts             # shared base + variant + caller class joiner
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
-├── *.test.tsx               # rendered component tests (59)
+├── *.test.tsx               # rendered component tests (62)
 └── *.test.ts / .mjs         # logic + style-contract tests (35)
 docs/
 └── README.md                # this file
@@ -70,17 +70,25 @@ vitest.config.ts             # root: solid plugin + jsdom
    exported, so a call site cannot forget it or redeclare it. `inputClass`
    only *appends* the call site's own layout class — dialogs pair it with
    `width: 100%`, page rows let the control size to its content — and
-   `CheckboxField` takes no box, since a text-field chrome around a native
-   checkbox is wrong.
+   `CheckboxField`/`RadioField` take no box, since a text-field chrome around
+   a native checkbox or radio is wrong.
 7. **Opt-in row alignment**: `ActionsRow`'s `align` defaults to `stretch`,
    the shape every existing toolbar renders; only `align="center"` adds the
    `--center` modifier, for rows that mix a field with a button instead of
    growing the shorter item to the taller.
+8. **Choice rows**: `CheckboxField` and `RadioField` always render their
+   wrapping `<label>`, caption or not — so a childless use has no caption
+   text to name the control and must supply `aria-label`/`aria-labelledby`
+   itself (both forward to the input; the Todos "Active" cell does). One
+   radio is not a group: the radiogroup stays the call site's business
+   (`ActionsRow role="radiogroup"`, a `<fieldset>`), so no group ARIA is
+   invented here.
 
 ## 4. Component scope
 
-The library ships Card/ActionsRow, Button, state displays, the Field family,
-the Logo lockup, DataTable/SortableTh, Modal, SelectField, TabBar, and Tabs.
+The library ships Card/ActionsRow, Button, state displays, the Field family
+(text/select/textarea plus the `CheckboxField`/`RadioField` choice rows), the
+Logo lockup, DataTable/SortableTh, Modal, SelectField, TabBar, and Tabs.
 Tooltip, popover dropdown, separator, and anchor polymorphism are deliberately
 not included until a real requirement appears.
 
@@ -98,7 +106,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 94 tests: 59 rendered component + 35 logic/style |
+| `pnpm test`      | `vitest run` — 97 tests: 62 rendered component + 35 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -120,7 +128,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 59 rendered tests alongside the 35 logic/style ones:
+Coverage is now 62 rendered tests alongside the 35 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

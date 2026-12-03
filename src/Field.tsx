@@ -27,8 +27,8 @@ export type FieldProps = Omit<
 	class?: string;
 	/**
 	 * Appended after the shared box on the `<input>` — a call site's own
-	 * layout class. `CheckboxField` takes no box, so there `inputClass` is
-	 * the checkbox's only class.
+	 * layout class. `CheckboxField` and `RadioField` take no box, so there
+	 * `inputClass` is the control's only class.
 	 */
 	inputClass?: string;
 	ref?: HTMLInputElement | ((el: HTMLInputElement) => void);
@@ -89,10 +89,22 @@ export function TextField(props: FieldProps) {
 }
 
 /**
- * Checkbox row: same forwarding as `TextField`, but the component supplies
- * `type="checkbox"` and the children (the row's caption) follow the control.
+ * The choice-row body both `CheckboxField` and `RadioField` render: the
+ * wrapping `<label>` is the root, the component supplies the control's
+ * `type`, and every caller attribute (`name`, `value`, `checked`,
+ * `onChange`, `aria-label`, `aria-labelledby`, `data-testid`, …) is
+ * forwarded to the `<input>` through `rest` — `type` is applied *after* the
+ * spread, so a call site cannot override it.
+ *
+ * `inputClass` joins as-is: no shared box, because a text-field chrome
+ * around a native checkbox or radio is wrong (docs README §3.6).
+ *
+ * The label renders in every case, caption or not. A childless use has no
+ * caption text to name the control, so it must carry its accessible name
+ * itself with `aria-label`/`aria-labelledby` — both reach the input through
+ * `rest`.
  */
-export function CheckboxField(props: FieldProps) {
+function choiceField(props: FieldProps, type: "checkbox" | "radio") {
 	const [local, rest] = splitProps(props, [
 		"class",
 		"inputClass",
@@ -102,15 +114,33 @@ export function CheckboxField(props: FieldProps) {
 
 	return (
 		<label class={local.class}>
-			<input
-				{...rest}
-				type="checkbox"
-				class={local.inputClass}
-				ref={local.ref}
-			/>
+			<input {...rest} type={type} class={local.inputClass} ref={local.ref} />
 			{local.children}
 		</label>
 	);
+}
+
+/**
+ * Checkbox row: same forwarding as `TextField`, but the component supplies
+ * `type="checkbox"` and the children (the row's caption) follow the control.
+ * The label is always present, so a childless checkbox (the Todos template
+ * "Active" cell) names itself with `aria-label`.
+ */
+export function CheckboxField(props: FieldProps) {
+	return choiceField(props, "checkbox");
+}
+
+/**
+ * Radio row — the choice control's counterpart to `CheckboxField`: the
+ * option's caption is the children and follows the control, while `name`,
+ * `value`, `checked` and `onChange` arrive through `rest`.
+ *
+ * One option, not a group: the radiogroup stays the call site's business —
+ * `ActionsRow role="radiogroup"` in the desktop dialogs, a `<fieldset>` in
+ * the PWA's pairing screen — so no group ARIA is invented here.
+ */
+export function RadioField(props: FieldProps) {
+	return choiceField(props, "radio");
 }
 
 export type SelectFieldProps = Omit<
