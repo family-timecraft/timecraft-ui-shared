@@ -102,9 +102,12 @@ vitest.config.ts             # root: solid plugin + jsdom
 10. **Table chrome**: `DataTable` joins `tc-table` onto the table and always
     renders the `tc-table-wrap` scroll wrapper itself — width, collapse,
     cell padding, dividers and the `SortableTh` button reset live in
-    `Table.css`. The caller's `class` carries feature deltas only (a nowrap
-    column) and `wrapClass` appends to the wrapper (a capped scroll height),
-    so no call site redeclares the standard styling.
+    `Table.css`. What a call site might otherwise restyle is expressed as
+    component options in the `Card`/`ActionsRow` variant style instead of
+    external classes: `header="muted"` (quiet header cells),
+    `firstColumn="nowrap"`, and `maxHeight` (the wrapper's scroll cap). The
+    `class` prop remains generic forwarding only — no call site styles the
+    table itself.
 
 ## 4. Component scope
 
@@ -129,7 +132,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 122 tests: 81 rendered component + 41 logic/style |
+| `pnpm test`      | `vitest run` — 123 tests: 82 rendered component + 41 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -151,7 +154,7 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 81 rendered tests alongside the 41 logic/style ones:
+Coverage is now 82 rendered tests alongside the 41 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
 and class forwarding, and the reactive updates a body-scope bug would

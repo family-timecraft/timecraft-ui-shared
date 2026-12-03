@@ -235,10 +235,15 @@ describe("Table.css", () => {
 		expectTokenChain(cell["border-bottom"]);
 	});
 
-	it("keeps the scroll wrapper on its own rule", () => {
+	it("keeps the scroll wrapper and the variants on their own rules", () => {
 		const wrap = declarations(ruleBody(css, ".tc-table-wrap"));
 		expect(Object.keys(wrap)).toEqual(["overflow-x"]);
 		expect(wrap["overflow-x"]).toBe("auto");
+		const head = declarations(ruleBody(css, ".tc-table--muted-head thead th"));
+		expect(head["font-weight"]).toBe("600");
+		expectTokenChain(head.color);
+		const nowrap = declarations(ruleBody(css, ".tc-table--nowrap-first td:first-child"));
+		expect(nowrap["white-space"]).toBe("nowrap");
 	});
 });
 

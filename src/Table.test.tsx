@@ -30,19 +30,31 @@ describe("DataTable", () => {
 		cleanup();
 	});
 
-	it("appends the caller's delta class to the wrapper", () => {
+	it("selects its variants through options, not call-site styles", () => {
 		const { q, cleanup } = mount(() => (
-			<DataTable wrapClass="styles-tableWrap" data-testid="rules-table">
+			<DataTable
+				header="muted"
+				firstColumn="nowrap"
+				data-testid="rules-table"
+			>
 				<tbody />
 			</DataTable>
 		));
-		const table = q('[data-testid="rules-table"]');
-		const wrapper = table?.parentElement;
-		expect(wrapper?.tagName).toBe("DIV");
-		expect(wrapper?.getAttribute("class")).toBe(
-			"tc-table-wrap styles-tableWrap",
+		expect(q('[data-testid="rules-table"]')?.getAttribute("class")).toBe(
+			"tc-table tc-table--muted-head tc-table--nowrap-first",
 		);
-		expect(wrapper?.querySelector("table")).not.toBeNull();
+		cleanup();
+	});
+
+	it("caps the wrapper's scroll height through the maxHeight option", () => {
+		const { q, cleanup } = mount(() => (
+			<DataTable maxHeight="26rem" data-testid="ledger-table">
+				<tbody />
+			</DataTable>
+		));
+		const wrapper = q('[data-testid="ledger-table"]')?.parentElement;
+		expect(wrapper?.getAttribute("class")).toBe("tc-table-wrap");
+		expect(wrapper?.getAttribute("style")).toContain("max-height: 26rem");
 		cleanup();
 	});
 });

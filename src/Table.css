@@ -8,8 +8,9 @@
  * Token policy, consistent with Card.css/Field.css: the divider reads the
  * full `var(--app-*, var(--shared-fallback-*, literal))` chain and the
  * literal equals the value the pre-consolidation copies rendered. Layout a
- * call site alone knows — a capped scroll body, a nowrap column — stays at
- * the call site and appends through `wrapClass`/`class`.
+ * call site alone knows is expressed as component *options* instead of
+ * external classes — the `--muted-head` / `--nowrap-first` variants and
+ * the wrapper's `max-height`, selected through `DataTable`'s props.
  */
 :root {
 	--shared-fallback-divider: #eef5f1;
@@ -41,8 +42,24 @@
 	color: inherit;
 }
 
-/* The wrapper around the table scrolls horizontally; a caller's cap
-   (`max-height` via `wrapClass`) makes the overflow-y axis auto too. */
+/* Quieter header treatment — `header="muted"`: muted, semibold header
+   cells (the tag-rules tables' look, now a variant rather than a call-site
+   class). */
+.tc-table--muted-head thead th {
+	color: var(
+		--app-modal-muted,
+		var(--shared-fallback-modal-muted, #4c6a5d)
+	);
+	font-weight: 600;
+}
+
+/* Short key/date first column — `firstColumn="nowrap"`: it never wraps. */
+.tc-table--nowrap-first td:first-child {
+	white-space: nowrap;
+}
+
+/* The wrapper around the table scrolls horizontally; a `maxHeight` option
+   caps it, which makes the overflow-y axis auto too. */
 .tc-table-wrap {
 	overflow-x: auto;
 }

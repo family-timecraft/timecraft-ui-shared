@@ -10,15 +10,23 @@ export type DataTableProps = Omit<
 	"children" | "ref"
 > & {
 	/**
-	 * Delta class appended to the component's own scroll wrapper — the
-	 * wrapper always renders, with the package's `tc-table-wrap` chrome, so
-	 * this carries only what the call site needs beyond the baseline (the
-	 * ledgers' capped height). The package cannot reference the apps'
-	 * CSS-module classes, hence the split. Pass it as a static value, as
-	 * every call site does: it is read once when the component renders, not
-	 * tracked thereafter.
+	 * Header treatment: `"muted"` renders the quieter muted + semibold
+	 * header cells; the default inherits the body's text. A variant, like
+	 * `Card`'s `size` — the call site picks it, it never restyles the
+	 * table.
 	 */
-	wrapClass?: string;
+	header?: "default" | "muted";
+	/**
+	 * First column behavior: `"nowrap"` keeps a short key/date column on
+	 * one line (the ledgers); the default wraps normally.
+	 */
+	firstColumn?: "wrap" | "nowrap";
+	/**
+	 * Caps the scroll wrapper's height (e.g. `"26rem"` — the ledgers'
+	 * bounded scroll body); the wrapper then scrolls vertically too.
+	 * Omit for a wrapper that only scrolls horizontally.
+	 */
+	maxHeight?: string;
 	ref?: HTMLTableElement | ((el: HTMLTableElement) => void);
 	children?: JSX.Element;
 };
@@ -28,15 +36,18 @@ export type DataTableProps = Omit<
  * (no column DSL), while the wrapper div and the table's attributes are
  * absorbed here. The table's chrome (`tc-table`: width, collapse, cells,
  * dividers, the `SortableTh` button reset) is joined onto the caller's own
- * `class`, which carries feature deltas only — a call site never
- * redeclares the standard styling. Everything else (`caption`,
+ * `class`, which is generic forwarding only — the feature looks a table can
+ * take (header tone, first-column wrap, scroll cap) are the options above,
+ * so no call site styles the table itself. Everything else (`caption`,
  * `data-testid`, `aria-*`) forwards to the table, which is where those
- * attributes live today; the wrapper gets `wrapClass` on top of its own
- * class.
+ * attributes live today; the wrapper always renders with `tc-table-wrap`
+ * and takes `maxHeight` as a style.
  */
 export function DataTable(props: DataTableProps) {
 	const [local, rest] = splitProps(props, [
-		"wrapClass",
+		"header",
+		"firstColumn",
+		"maxHeight",
 		"ref",
 		"children",
 		"class",
@@ -45,14 +56,28 @@ export function DataTable(props: DataTableProps) {
 	const table = (
 		<table
 			ref={local.ref}
-			class={joinClasses("tc-table", local.class)}
+			class={joinClasses(
+				"tc-table",
+				local.header === "muted" ? "tc-table--muted-head" : undefined,
+				local.firstColumn === "nowrap"
+					? "tc-table--nowrap-first"
+					: undefined,
+				local.class,
+			)}
 			{...rest}
 		>
 			{local.children}
 		</table>
 	);
 
-	return <div class={joinClasses("tc-table-wrap", local.wrapClass)}>{table}</div>;
+	return (
+		<div
+			class="tc-table-wrap"
+			style={local.maxHeight ? { "max-height": local.maxHeight } : undefined}
+		>
+			{table}
+		</div>
+	);
 }
 
 export type SortableThProps = Omit<
