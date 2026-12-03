@@ -144,14 +144,16 @@ describe("ActionsRow.css", () => {
 describe("Field.css", () => {
 	const css = readStylesheet("Field.css");
 
-	it("pins the field-box baseline (pre-consolidation dialog `.input` values)", () => {
+	it("pins the field-box baseline and its box model", () => {
 		const box = declarations(ruleBody(css, ".tc-field-input"));
 		expect(Object.keys(box).sort()).toEqual([
 			"border",
 			"border-radius",
+			"box-sizing",
 			"font",
 			"padding",
 		]);
+		expect(box["box-sizing"]).toBe("border-box");
 		expect(box["border-radius"]).toBe("10px");
 		expect(box.padding).toBe("0.5rem 0.75rem");
 		expect(box.font).toBe("inherit");
@@ -160,6 +162,92 @@ describe("Field.css", () => {
 	it("declares the border through the token chain only", () => {
 		const box = declarations(ruleBody(css, ".tc-field-input"));
 		expectTokenChain(box.border);
+	});
+});
+
+describe("ErrorDisplay.css", () => {
+	const css = readStylesheet("ErrorDisplay.css");
+
+	it("pins the shared error fallbacks (the desktop's existing rendering)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-danger-text": "#7a2222",
+			"--shared-fallback-error-font-size": "0.85rem",
+			"--shared-fallback-error-font-weight": "400",
+		});
+	});
+
+	it("declares the field error as a line beneath its control, on the chain", () => {
+		const field = declarations(ruleBody(css, ".tc-field-error"));
+		expect(Object.keys(field).sort()).toEqual([
+			"color",
+			"display",
+			"font-size",
+			"font-weight",
+			"margin-top",
+		]);
+		expect(field.display).toBe("block");
+		expect(field["margin-top"]).toBe("0.25rem");
+		expectTokenChain(field.color);
+		expectTokenChain(field["font-size"]);
+		expectTokenChain(field["font-weight"]);
+	});
+
+	it("reserves the form error's line and reads the same chain", () => {
+		const form = declarations(ruleBody(css, ".tc-form-error"));
+		expect(Object.keys(form).sort()).toEqual([
+			"color",
+			"font-size",
+			"font-weight",
+			"min-height",
+		]);
+		// the rule editor renders its paragraph unconditionally; an empty one
+		// still holds one line so the dialog cannot jump when a message lands
+		expect(form["min-height"]).toBe("1.2em");
+		expectTokenChain(form.color);
+		expectTokenChain(form["font-size"]);
+		expectTokenChain(form["font-weight"]);
+	});
+});
+
+describe("Table.css", () => {
+	const css = readStylesheet("Table.css");
+
+	it("pins the shared divider fallback (pre-consolidation `.table` value)", () => {
+		expect(declarations(ruleBody(css, ":root"))).toMatchObject({
+			"--shared-fallback-divider": "#eef5f1",
+		});
+	});
+
+	it("declares the table chrome and reads the divider through the chain", () => {
+		const table = declarations(ruleBody(css, ".tc-table"));
+		expect(Object.keys(table).sort()).toEqual([
+			"border-collapse",
+			"font-size",
+			"width",
+		]);
+		expect(table.width).toBe("100%");
+		expect(table["font-size"]).toBe("0.9rem");
+		const cell = declarations(ruleBody(css, ".tc-table th,\n.tc-table td"));
+		expect(cell).toMatchObject({
+			"text-align": "left",
+			padding: "0.5rem",
+		});
+		expectTokenChain(cell["border-bottom"]);
+	});
+
+	it("keeps the scroll wrapper and the variants on their own rules", () => {
+		const wrap = declarations(ruleBody(css, ".tc-table-wrap"));
+		expect(Object.keys(wrap)).toEqual(["overflow-x"]);
+		expect(wrap["overflow-x"]).toBe("auto");
+		const head = declarations(ruleBody(css, ".tc-table--muted-head thead th"));
+		expectTokenChain(head["font-weight"]);
+		expect(head["font-weight"]).toContain("600");
+		expectTokenChain(head.color);
+		const button = declarations(ruleBody(css, ".tc-table th button"));
+		expectTokenChain(button["font-weight"]);
+		expect(button["font-weight"]).toContain("600");
+		const nowrap = declarations(ruleBody(css, ".tc-table--nowrap-first td:first-child"));
+		expect(nowrap["white-space"]).toBe("nowrap");
 	});
 });
 
@@ -203,7 +291,8 @@ describe("Tabs.css", () => {
 			"color",
 			"font-weight",
 		]);
-		expect(active["font-weight"]).toBe("600");
+		expectTokenChain(active["font-weight"]);
+		expect(active["font-weight"]).toContain("600");
 		expectTokenChain(active["border-bottom-color"]);
 		expectTokenChain(active.color);
 	});

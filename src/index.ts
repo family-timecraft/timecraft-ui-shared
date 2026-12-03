@@ -2,8 +2,8 @@
  * `@timecraft/ui` — shared SolidJS component barrel.
  *
  * Component order (see `docs/README.md` for scope): Card/ActionsRow →
- * Button → state displays → Field family → Logo; DataTable/SortableTh →
- * Modal → SelectField → TabBar → Tabs.
+ * Button → state displays → error displays → Field family → Logo;
+ * DataTable/SortableTh → Modal → SelectField → TabBar → Tabs.
  *
  * House contract for every export:
  * - token-first styles (`var(--app-*, var(--shared-fallback-*, literal))`)
@@ -18,6 +18,8 @@ export type { ButtonProps } from "./Button";
 export type { ButtonType } from "./button";
 export { Card } from "./Card";
 export type { CardProps, CardSize } from "./Card";
+export { FieldError, FormError } from "./ErrorDisplay";
+export type { FieldErrorProps, FormErrorProps } from "./ErrorDisplay";
 export {
 	CheckboxField,
 	RadioField,
@@ -29,6 +31,7 @@ export type {
 	FieldProps,
 	SelectFieldProps,
 	TextAreaProps,
+	TextFieldProps,
 } from "./Field";
 export { Logo } from "./Logo";
 export type { LogoProps } from "./Logo";

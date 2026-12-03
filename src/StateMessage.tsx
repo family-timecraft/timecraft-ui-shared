@@ -18,9 +18,11 @@ type StateRole = NonNullable<JSX.AriaAttributes["role"]>;
  * the caller's `data-testid`, `class`, `aria-*` and content untouched, and
  * resolves its ARIA role through the tested `resolveStateRole`.
  *
- * No stylesheet and no tone class — both apps colour these messages through
- * their own module classes (`styles.error`, `styles.formError`) and testid
- * selectors, so a package class would either be dead or fight them.
+ * No stylesheet and no tone class — these are view-level messages the apps
+ * colour through their own module classes and testid selectors, so a
+ * package class would either be dead or fight them. Form validation errors
+ * are the deliberate exception: their shared presentation lives in
+ * `ErrorDisplay.css`, behind `FieldError`/`FormError`.
  *
  * `defaultRole` is applied inside the JSX rather than in the body, which
  * would read it once and untracked (see the Button reactivity fix).

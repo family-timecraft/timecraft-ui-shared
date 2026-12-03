@@ -1,0 +1,55 @@
+/**
+ * Shared styling for the two error displays (`FieldError` / `FormError` in
+ * `ErrorDisplay.tsx`).
+ *
+ * These two rules replace the app-side duplication this package deliberately
+ * used to leave behind: the desktop's per-feature `.error` / `.formError`
+ * module classes and the PWA's `data-testid` attribute selectors. Colour,
+ * size and weight live here so every form presents errors identically, read
+ * through the house token chain — an app overrides a look by setting
+ * `--app-error-*` in its own tokens sheet, never by restyling the markup.
+ *
+ * Literals equal the desktop's existing error rendering (the fallback a
+ * missing token still paints); the PWA overrides `--app-error-font-size` and
+ * `--app-error-font-weight` to keep its current look.
+ */
+:root {
+	--shared-fallback-danger-text: #7a2222;
+	--shared-fallback-error-font-size: 0.85rem;
+	--shared-fallback-error-font-weight: 400;
+}
+
+/* The field error: one block-level line directly beneath its control, inside
+   the field's own wrapper/label. `display: block` is what makes the line sit
+   under the control even inside an inline `<label>`. */
+.tc-field-error {
+	display: block;
+	margin-top: 0.25rem;
+	color: var(--app-danger-text, var(--shared-fallback-danger-text, #7a2222));
+	font-size: var(
+		--app-error-font-size,
+		var(--shared-fallback-error-font-size, 0.85rem)
+	);
+	font-weight: var(
+		--app-error-font-weight,
+		var(--shared-fallback-error-font-weight, 400)
+	);
+}
+
+/* The form error: beneath the form. The min-height reserves one line for the
+   call sites that render the element unconditionally (the rule editor keeps
+   its paragraph in the DOM even when empty, so the dialog does not jump when
+   a message arrives); `<Show>`-gated call sites have no element at all while
+   clean, so the reservation never applies to them. */
+.tc-form-error {
+	min-height: 1.2em;
+	color: var(--app-danger-text, var(--shared-fallback-danger-text, #7a2222));
+	font-size: var(
+		--app-error-font-size,
+		var(--shared-fallback-error-font-size, 0.85rem)
+	);
+	font-weight: var(
+		--app-error-font-weight,
+		var(--shared-fallback-error-font-weight, 400)
+	);
+}

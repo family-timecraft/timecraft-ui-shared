@@ -40,7 +40,10 @@
 .tc-tabs-tab--active {
 	border-bottom-color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
 	color: var(--app-success-text, var(--shared-fallback-success-text, #1c5c42));
-	font-weight: 600;
+	font-weight: var(
+		--app-font-weight-semibold,
+		var(--shared-fallback-font-weight-semibold, 600)
+	);
 }
 
 /* An author `display` outranks the UA sheet's `[hidden] { display: none }`,

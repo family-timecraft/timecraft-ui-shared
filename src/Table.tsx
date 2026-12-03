@@ -1,41 +1,83 @@
 import { splitProps } from "solid-js";
 import type { JSX } from "solid-js";
 import { Button } from "./Button";
+import { joinClasses } from "./className";
 import { resolveAriaSort, resolveSortLabel } from "./sortable";
+import "./Table.css";
 
 export type DataTableProps = Omit<
 	JSX.HTMLAttributes<HTMLTableElement>,
 	"children" | "ref"
 > & {
 	/**
-	 * Optional scroll wrapper rendered around the table. The package cannot
-	 * reference the apps' CSS-module classes, so the wrapper's class comes
-	 * from the caller and its presence decides the structure — pass it as a
-	 * static value, as every call site does (it is read once when the
-	 * component renders, not tracked thereafter).
+	 * Header treatment: `"muted"` renders the quieter muted + semibold
+	 * header cells; the default inherits the body's text. A variant, like
+	 * `Card`'s `size` — the call site picks it, it never restyles the
+	 * table.
 	 */
-	wrapClass?: string;
+	header?: "default" | "muted";
+	/**
+	 * First column behavior: `"nowrap"` keeps a short key/date column on
+	 * one line (the ledgers); the default wraps normally.
+	 */
+	firstColumn?: "wrap" | "nowrap";
+	/**
+	 * Caps the scroll wrapper's height (e.g. `"26rem"` — the ledgers'
+	 * bounded scroll body); the wrapper then scrolls vertically too.
+	 * Omit for a wrapper that only scrolls horizontally.
+	 */
+	maxHeight?: string;
 	ref?: HTMLTableElement | ((el: HTMLTableElement) => void);
 	children?: JSX.Element;
 };
 
 /**
  * The `<table>` shell: rows, `<thead>` and `<tbody>` stay with the caller
- * (no column DSL), while the wrapper div and
- * the table's attributes are absorbed here. Everything (`class`, caption,
+ * (no column DSL), while the wrapper div and the table's attributes are
+ * absorbed here. The table's chrome (`tc-table`: width, collapse, cells,
+ * dividers, the `SortableTh` button reset) is joined onto the caller's own
+ * `class`, which is generic forwarding only — the feature looks a table can
+ * take (header tone, first-column wrap, scroll cap) are the options above,
+ * so no call site styles the table itself. Everything else (`caption`,
  * `data-testid`, `aria-*`) forwards to the table, which is where those
- * attributes live today; the wrapper gets only `wrapClass`.
+ * attributes live today; the wrapper always renders with `tc-table-wrap`
+ * and takes `maxHeight` as a style.
  */
 export function DataTable(props: DataTableProps) {
-	const [local, rest] = splitProps(props, ["wrapClass", "ref", "children"]);
+	const [local, rest] = splitProps(props, [
+		"header",
+		"firstColumn",
+		"maxHeight",
+		"ref",
+		"children",
+		"class",
+	]);
 
 	const table = (
-		<table ref={local.ref} {...rest}>
+		<table
+			ref={local.ref}
+			class={joinClasses(
+				"tc-table",
+				local.header === "muted" ? "tc-table--muted-head" : undefined,
+				local.firstColumn === "nowrap"
+					? "tc-table--nowrap-first"
+					: undefined,
+				local.class,
+			)}
+			{...rest}
+		>
 			{local.children}
 		</table>
 	);
 
-	return local.wrapClass ? <div class={local.wrapClass}>{table}</div> : table;
+	return (
+		<div
+			class="tc-table-wrap"
+			style={local.maxHeight ? { "max-height": local.maxHeight } : undefined}
+		>
+			{table}
+		</div>
+	);
 }
 
 export type SortableThProps = Omit<
