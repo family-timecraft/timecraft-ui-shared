@@ -47,3 +47,5 @@ export {
 	NoticeMessage,
 } from "./StateMessage";
 export type { StateMessageProps } from "./StateMessage";
+export { Spinner } from "./Spinner";
+export type { SpinnerProps } from "./Spinner";

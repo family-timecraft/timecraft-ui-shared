@@ -1,0 +1,30 @@
+/* Busy ring: an inline, token-coloured spinner for loading states.
+ * Sized in `em` so it scales with the message it sits next to; the
+ * `--app-* → --shared-fallback-* → literal` chain keeps it painted even
+ * when a host app overrides none of the tokens. */
+.tc-spinner {
+	display: inline-block;
+	width: 0.9em;
+	height: 0.9em;
+	margin-inline-end: 0.4em;
+	vertical-align: -0.125em;
+	border: 2px solid
+		var(--app-divider, var(--shared-fallback-divider, #eef5f1));
+	border-top-color: var(--app-brand, var(--shared-fallback-brand, #2d7f5e));
+	border-radius: 999px;
+	animation: tc-spinner-rotate 0.8s linear infinite;
+}
+
+@keyframes tc-spinner-rotate {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Motion sensitivity: keep the activity cue, drop the speed — a slow
+ * crawl still reads as "working" without the rapid rotation. */
+@media (prefers-reduced-motion: reduce) {
+	.tc-spinner {
+		animation-duration: 3s;
+	}
+}
