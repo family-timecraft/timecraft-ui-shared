@@ -22,6 +22,8 @@ export type LogoProps = {
 	as?: "h1" | "span" | "div";
 	ref?: HTMLElement | ((el: HTMLElement) => void);
 	class?: string;
+	/** Class for the mark image. */
+	imgClass?: string;
 	/**
 	 * The wordmark. Left out, it renders the product name; an app that
 	 * tints part of it passes its own markup — the desktop's two-tone
@@ -51,6 +53,7 @@ export function Logo(props: LogoProps) {
 		"height",
 		"as",
 		"class",
+		"imgClass",
 		"ref",
 		"children",
 	]);
@@ -69,7 +72,7 @@ export function Logo(props: LogoProps) {
 			{...rest}
 		>
 			<img
-				class="tc-logo__mark"
+				class={joinClasses("tc-logo__mark", local.imgClass)}
 				src={local.src}
 				alt=""
 				width={local.width ?? 64}
