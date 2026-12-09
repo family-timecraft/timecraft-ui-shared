@@ -199,7 +199,9 @@ describe("Field.css", () => {
 		]);
 		expect(box["box-sizing"]).toBe("border-box");
 		expect(box["border-radius"]).toBe("10px");
-		expect(box.padding).toBe("0.5rem 0.75rem");
+		// 0.25rem is the deliberate input inset from the padding-consistency
+		// pass; the earlier 0.5rem pin predates it.
+		expect(box.padding).toBe("0.25rem 0.75rem");
 		expect(box.font).toBe("inherit");
 	});
 
