@@ -1,0 +1,87 @@
+/*
+ * Full-screen celebration layer (`engine.ts`).
+ *
+ * The layer is a fixed, transparent, click-through viewport: sparks are
+ * positioned with `position: fixed` coordinates set inline by the
+ * engine, so the layer itself only owns stacking and clipping. The
+ * z-index sits above the desktop's toast stack (100) and below the
+ * session-lock overlay (1000) — a locked session is never decorated —
+ * and above everything in the PWA (its modal layer is 50). Apps may
+ * override the rung through `--app-fx-z`.
+ *
+ * Token chain on the one token read (`--app-fx-z`), per the house
+ * contract; the spark colours are preset data injected inline and
+ * intentionally not tokens.
+ */
+.tc-fx-layer {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: var(--app-fx-z, var(--shared-fallback-fx-z, 200));
+}
+
+/*
+ * One spark: a short vertical gradient trail with a glow. Everything
+ * geometric lives in custom properties the engine sets per spark (see
+ * the engine header for the physics), so this rule is identical for
+ * every preset — the *data* differs, not the stylesheet.
+ */
+.tc-fx-spark {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 3px;
+	height: var(--tc-fx-len, 16px);
+	border-radius: 999px;
+	background: linear-gradient(
+		to bottom,
+		#fff 0%,
+		var(--tc-fx-color, #ffd166) 45%,
+		transparent 100%
+	);
+	box-shadow: 0 0 8px var(--tc-fx-color, #ffd166);
+	transform-origin: center top;
+	pointer-events: none;
+	will-change: transform, opacity;
+	animation: tc-fx-spark-fly var(--tc-fx-dur, 900ms)
+		var(--tc-fx-ease, cubic-bezier(0.12, 0.8, 0.25, 1)) forwards;
+}
+
+/*
+ * The flight: launch at the shell origin, keep opacity through 70% so
+ * the trail reads while it travels, then fade while `scaleY` shrinks the
+ * trail toward its head (comet tail). The end transform repeats the
+ * translate with the delta folded in — CSS cannot accumulate
+ * transforms across keyframes, so the destination is absolute.
+ */
+@keyframes tc-fx-spark-fly {
+	0% {
+		opacity: 1;
+		transform: translate3d(var(--tc-fx-x), var(--tc-fx-y), 0)
+			rotate(var(--tc-fx-angle)) scaleY(1);
+	}
+	70% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(
+				calc(var(--tc-fx-x) + var(--tc-fx-dx)),
+				calc(var(--tc-fx-y) + var(--tc-fx-dy)),
+				0
+			)
+			rotate(var(--tc-fx-angle)) scaleY(0.25);
+	}
+}
+
+/*
+ * Reduced motion: never draw the layer at all. The engine already
+ * refuses to play (JS guard), and this covers any future code path that
+ * appends to the layer directly.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.tc-fx-layer {
+		display: none;
+	}
+}
