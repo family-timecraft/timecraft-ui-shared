@@ -37,10 +37,14 @@ src/
 ├── TabBar.tsx               # data-driven tab strip (role=tablist/tab)
 ├── Tabs.tsx  + Tabs.css     # tab strip + panels (hidden toggle, keyboard)
 ├── className.ts             # shared base + variant + caller class joiner
+├── effects/
+│   ├── engine.ts            # celebration engine: one fixed layer + particles
+│   ├── presets.ts           # EffectPreset shape + geometry defaults (pure)
+│   └── effects.css          # layer stacking + spark flight keyframes
 ├── styles.d.ts              # ambient `*.css` declaration
 ├── testUtils.tsx            # mount() harness for the component suites
 ├── *.test.tsx               # rendered component tests (87)
-└── *.test.ts / .mjs         # logic + style-contract tests (60)
+└── *.test.ts / .mjs         # logic + style-contract tests (74)
 docs/
 └── README.md                # this file
 
@@ -136,6 +140,14 @@ vitest.config.ts             # root: solid plugin + jsdom
     (`--app-card-gap` on the call site's own class, the
     `--app-actions-gap` pattern), so the app and the package never declare
     the same property.
+13. **Effects are mechanism, not policy**: `configureEffects`/`playEffect`
+    ship the overlay and the particle flight only — which presets exist
+    and which event plays which one is each app's own module (the
+    desktop's `application/bonus-effect.ts` and the PWA's family-feature
+    twin), which is what lets the two apps celebrate the same bonus
+    differently. `resetEffects()` exists for test teardown alone and
+    cancels every timer the engine scheduled, so no play can outlive its
+    test environment.
 
 ## 4. Component scope
 
@@ -143,8 +155,11 @@ The library ships Card/ActionsRow, Button, state displays, the error
 displays (`FieldError` for one control, `FormError` for a form), the Field
 family (text/select/textarea plus the `CheckboxField`/`RadioField` choice
 rows), the Logo lockup, DataTable/SortableTh, Modal, SelectField, TabBar,
-and Tabs. Tooltip, popover dropdown, separator, and anchor polymorphism are
-deliberately not included until a real requirement appears.
+and Tabs — plus the celebration effects engine (`configureEffects`,
+`playEffect`: a full-screen particle overlay for bonus events, preset
+data supplied per app). Tooltip, popover dropdown, separator, and anchor
+polymorphism are deliberately not included until a real requirement
+appears.
 
 `TabBar` and `Tabs` split the two tab shapes the apps actually use: `TabBar`
 is the strip alone (the shell's top nav, the PWA's pairing switch) with
@@ -160,7 +175,7 @@ gets plain panels, no chrome).
 | Command         | Purpose                         |
 | :-------------- | :------------------------------ |
 | `pnpm typecheck` | `tsc --noEmit` (Solid JSX via `jsxImportSource`) |
-| `pnpm test`      | `vitest run` — 147 tests: 87 rendered component + 60 logic/style |
+| `pnpm test`      | `vitest run` — 161 tests: 87 rendered component + 74 logic/style |
 
 Install runs from the consuming applications' workspaces; this package has
 no lockfile of its own. After any
@@ -182,8 +197,9 @@ apps' existing ranges (`vite-plugin-solid ^2.11.14`, `jsdom ^30.1.2`) and
 were already in the shared store, so the install was additive-only in both
 apps' lockfiles.
 
-Coverage is now 87 rendered tests alongside the 60 logic/style ones:
+Coverage is now 87 rendered tests alongside the 74 logic/style ones:
 structural contracts (wrapping labels, the modal shell, the table wrapper),
 the ARIA defaults (`role="alert"`, `aria-sort`, `tablist`/`tab`), attribute
-and class forwarding, and the reactive updates a body-scope bug would
-break. The apps' suites keep covering real call sites on top of that.
+and class forwarding, the reactive updates a body-scope bug would break,
+and the effects engine's layer/cleanup/guard contracts. The apps' suites
+keep covering real call sites on top of that.
