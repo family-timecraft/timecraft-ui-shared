@@ -21,4 +21,6 @@
 	display: block;
 	/* A flex item shrinks to fit; the mark is a fixed square. */
 	flex: none;
+	position: relative;
+  	top: -4px;
 }
